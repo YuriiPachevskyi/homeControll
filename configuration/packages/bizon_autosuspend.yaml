@@ -112,7 +112,8 @@ automation:
                 continue_on_error: true
       # Shows on the Bizon card next to the button presses: user and device
       # ("Jellyfin (yurii · iPhone)"), whichever of them is known, else the
-      # platform from the User-Agent ("Jellyfin (Android TV)"), else "Jellyfin"
+      # platform from the User-Agent ("Jellyfin (Android TV)"), else "Jellyfin";
+      # Lampa requests: "Lampa (Projector · Android)"
       - event: host_power_command
         event_data:
           host: bizon
@@ -134,6 +135,10 @@ automation:
             {%- set who = [user, device] | select | join(' · ') or req.os | default('', true) %}
             {%- set who = who | replace(' ()', '') | trim %}
             {%- if req.service | default('', true) %}{{ req.service }}
+            {#- Lampa (WebView or its player streaming a Jellyfin Yurii film): model + platform #}
+            {%- elif req.lampa | default(false) %}
+              {%- set l = [req.model | default('', true), req.os | default('', true)] | reject('eq', '?') | select | join(' · ') %}
+              {{- 'Lampa (%s)' | format(l) if l else 'Lampa' }}
             {%- else %}{{ 'Jellyfin (%s)' | format(who) if who else 'Jellyfin' }}{% endif %}
       # Real use confirms the wake (sensor.bizon_jellyfin_confirmed). Without it
       # (an app starting in the background, a tab Safari restores) Bizon goes
