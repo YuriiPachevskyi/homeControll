@@ -55,6 +55,19 @@ command_line:
         yurii@192.168.1.4 "~/.local/bin/bizon-ssh-sessions"
       icon: mdi:ssh
       scan_interval: 60
+  # Video streams with data flowing within 60 s, counted by nginx on jf.yuriip4 (yp-streams in
+  # bizon_jellyfin_nginx.conf / _qc_nginx.conf). Lampa "Jellyfin Yurii" plays a direct static stream (inner
+  # player / ViMu), which Jellyfin does not report as "now playing": without this Bizon would sleep mid-film.
+  # Works while Bizon sleeps (nginx runs on rpi4); --resolve: the endpoint answers localhost only.
+  - sensor:
+      name: "Bizon video streams"
+      unique_id: bizon_video_streams
+      command: >-
+        curl -sk -m 5 --resolve jf.yuriip4.duckdns.org:443:127.0.0.1
+        https://jf.yuriip4.duckdns.org/__bizon_streams
+      value_template: "{{ value | int(0) }}"
+      icon: mdi:video-wireless
+      scan_interval: 20
 
 automation:
   - id: bizon_wake_jellyfin
@@ -143,6 +156,8 @@ automation:
             state: "0"
           - condition: template
             value_template: "{{ states('sensor.jellyfin_playing') | int(0) == 0 }}"
+          - condition: template
+            value_template: "{{ states('sensor.bizon_video_streams') | int(0) == 0 }}"
         then:
           - event: host_power_command
             event_data:
@@ -160,8 +175,8 @@ automation:
   - id: bizon_autosuspend
     alias: Bizon autosuspend
     description: >-
-      Suspends the Bizon after 5 min awake with no SSH session and no Jellyfin
-      progress, while input_boolean.bizon_autosuspend is on.
+      Suspends the Bizon after 5 min awake with no SSH session, no Jellyfin
+      progress and no direct video stream, while input_boolean.bizon_autosuspend is on.
     mode: single
     triggers:
       - trigger: time_pattern
@@ -182,6 +197,11 @@ automation:
         value_template: >-
           {{ has_value('sensor.jellyfin_position')
              and now() - states.sensor.jellyfin_position.last_changed >= timedelta(minutes=5) }}
+      # direct streams (Lampa / ViMu): none with data for 5 min
+      - condition: state
+        entity_id: sensor.bizon_video_streams
+        state: "0"
+        for: "00:05:00"
     actions:
       # Shows on the Bizon card next to the button presses
       - event: host_power_command
