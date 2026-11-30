@@ -9,9 +9,9 @@ automation:
     alias: Deye State Scheduler
     initial_state: true
     description: Handles time-based state transitions and input_select.selling_mode.
-      Force only works from the start of Morning Export to the end of Max Solar; outside
-      that window it is reset to Normal (also on HA start, in case the Evening Export
-      trigger was missed). Save and Save + Day 6kW charge are reset to Normal at every Morning Export start in
+      Force selling only works from the start of Morning Export to the end of Max Solar; outside
+      that window it is reset to Normal selling (also on HA start, in case the Evening Export
+      trigger was missed). Save and Save + Day 6kW charge are reset to Normal selling at every Morning Export start in
       summer (binary_sensor.summer_season, kept all winter); the night charge modes are
       never reset. Changing any of the four start times re-evaluates the state right
       away.
@@ -57,7 +57,7 @@ automation:
     - if:
       - condition: template
         value_template: '{{ (not force_window and is_state(''input_select.selling_mode'',
-          ''Force'')) or (trigger.id == ''Morning Export'' and is_state(''binary_sensor.summer_season'',
+          ''Force selling'')) or (trigger.id == ''Morning Export'' and is_state(''binary_sensor.summer_season'',
           ''on'') and states(''input_select.selling_mode'') in [''Save'', ''Save + Day 6kW charge''])
           }}'
       then:
@@ -65,7 +65,7 @@ automation:
         target:
           entity_id: input_select.selling_mode
         data:
-          option: Normal
+          option: Normal selling
     - action: input_select.select_option
       target:
         entity_id: input_select.deye_system_state
@@ -82,8 +82,8 @@ automation:
       SOC for Morning Export, Max Solar and Evening Export comes from input_number.deye_5kw_export_soc,
       6kW discharge SOC for Evening Export (selling) from input_number.deye_6kw_export_soc
       (changing either re-applies the settings); in Save and Save + Night normal/full charge the
-      5kW slider is the 5kW discharge floor in every state, Idle included (Normal and
-      Force keep Idle at 35). input_select.selling_mode Save forces export 100 W in all states, so PV charges
+      5kW slider is the 5kW discharge floor in every state, Idle included (Normal selling and
+      Force selling keep Idle at 35). input_select.selling_mode Save forces export 100 W in all states, so PV charges
       the 5kW battery and nothing is sold (min SOC alone does not charge, in Export
       First the Deye sells PV before charging); in Morning Export and Max Solar it sells
       only once the 5kW battery is full, same as Save + Night normal/full charge (full_sell). Force
@@ -104,7 +104,7 @@ automation:
       input_number.charge_power_deye_6kw to 1.5 kW. In winter 6kW min SOC is
       input_number.deye_6kw_export_soc (in summer the floor the 6kW battery is sold
       down to, in winter its discharge floor = the night standby floor in
-      packages/energy/deye_night_standby.yaml) in every state except Force and while the 6kW
+      packages/energy/deye_night_standby.yaml) in every state except Force selling and while the 6kW
       sells its battery. While
       binary_sensor.deye_6kw_full_charge is on (winter, the night to the 1st, 23:10-06:30)
       the 6kW charges from the grid to 100 % (min SOC 100, all 6 programs Grid) and the
@@ -275,7 +275,7 @@ automation:
             6kw_power: 1.3
             peak_shaving_6kw: 'on'
             general_automation: true
-        force: '{{ is_state(''input_select.selling_mode'', ''Force'') and current_state
+        force: '{{ is_state(''input_select.selling_mode'', ''Force selling'') and current_state
           in [''Morning Export'', ''Max Solar''] }}'
         force_override:
           5kw_soc: 40
@@ -469,13 +469,13 @@ automation:
   #  - 06:30 (night charge window ends): Save + Night full charge (service
   #    full charge, one night) -> Save + Night normal charge;
   #  - winter 22:00: tomorrow > 50 % sunny (cloud_tomorrow 08:00-18:00 of
-  #    sensor.deye_6kw_sunny_today) -> Normal, no grid charge tonight. Not
+  #    sensor.deye_6kw_sunny_today) -> Normal selling, no grid charge tonight. Not
   #    switched back by itself.
   - id: deye_night_mode_auto
     alias: Deye night charge mode auto
     initial_state: true
     description: Save + Night full charge -> Save + Night normal charge when the night
-      charge window ends; in winter at 22:00 any night charge mode -> Normal when
+      charge window ends; in winter at 22:00 any night charge mode -> Normal selling when
       tomorrow is forecast more than 50 % sunny.
     triggers:
     - trigger: state
@@ -529,16 +529,16 @@ automation:
           target:
             entity_id: input_select.selling_mode
           data:
-            option: Normal
+            option: Normal selling
         - action: script.energy_log
           data:
-            message: 'Night mode: tomorrow sunny {{ sunny | round(0) }} % -> Normal (was
+            message: 'Night mode: tomorrow sunny {{ sunny | round(0) }} % -> Normal selling (was
               {{ old_mode }})'
         - action: script.notify_all
           data:
             title: Deye
             message: 'Завтра сонячно ({{ sunny | round(0) }} %), нічної зарядки не буде:
-              Selling mode {{ old_mode }} -> Normal.'
+              Selling mode {{ old_mode }} -> Normal selling.'
             to: yurii_only
     mode: queued
   - id: deye_6kw_selling_weather_check

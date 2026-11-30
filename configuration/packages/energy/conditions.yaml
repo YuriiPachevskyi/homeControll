@@ -22,7 +22,7 @@ template:
         state: >-
           {% set limit = states('input_number.deye_load_off_power_threshold')|float(0) * 1000 %}
           {% set max_charge_watts = states('input_number.deye_5kw_surplus_power_threshold')|float(0) * 1000 %}
-          {% set is_enabled = is_state('input_select.selling_mode', 'Force') %}
+          {% set is_enabled = is_state('input_select.selling_mode', 'Force selling') %}
 
           {% set battery_power = states('sensor.deye_5kw_battery_power')|float(0) %}
           {% set battery_soc = states('sensor.deye_5kw_battery')|float(0) %}
@@ -79,7 +79,7 @@ template:
         default_entity_id: binary_sensor.battery_deye_6kw_charged
         state: "{{ states('sensor.deye_6kw_battery')|float(0) == 100 }}"
 
-      # Any Save mode (off = Normal or Force)
+      # Any Save mode (off = Normal selling or Force selling)
       - name: "Selling mode Save"
         unique_id: selling_mode_save
         default_entity_id: binary_sensor.selling_mode_save
