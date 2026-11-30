@@ -65,6 +65,12 @@
 # Every write goes to the logbook ("Deye night standby") for checking.
 # Season = binary_sensor.summer_season off (packages/season.yaml).
 input_datetime:
+  # When input_boolean.bizon_resleep was set: it is valid for 20 min from here,
+  # also across the HA restart that the 6kW blackout causes
+  bizon_resleep_set:
+    name: "Bizon resleep set"
+    has_date: true
+    has_time: true
   # Last 5kW standby (phase 1) attempt: once a night, retries for 10 min
   deye_5kw_standby_started:
     name: "Deye 5kW standby started"
@@ -348,28 +354,46 @@ automation:
         entity_id: binary_sensor.bizon_awake
         to: "on"
         for: "00:01:00"
-      - trigger: state
-        entity_id: input_boolean.bizon_resleep
-        to: "on"
-        for: "00:20:00"
+      # Expiry is checked against input_datetime.bizon_resleep_set: a "for: 20 min"
+      # trigger does not survive the HA restart the blackout causes (2026-11-30: the
+      # flag set at 12:00 was still on at 16:17 and put a Bizon just woken for
+      # Jellyfin back to sleep)
+      - trigger: time_pattern
+        minutes: "/5"
+        id: expired
+      - trigger: homeassistant
+        event: start
         id: expired
     conditions:
       - condition: state
         entity_id: input_boolean.bizon_resleep
         state: "on"
     actions:
+      - variables:
+          fresh: >-
+            {{ as_timestamp(now()) - (state_attr('input_datetime.bizon_resleep_set', 'timestamp') or 0) < 1200 }}
       - if:
           - condition: template
-            value_template: "{{ trigger.id != 'expired' }}"
+            value_template: "{{ trigger.id != 'expired' and fresh }}"
         then:
+          # Shows on the Bizon card like the other suspends
+          - event: host_power_command
+            event_data:
+              host: bizon
+              command: suspend
+              who: Resleep after blackout
           - action: shell_command.bizon_suspend
           - action: logbook.log
             data:
               name: Deye night standby
               message: "Bizon booted after the blackout, suspended again"
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.bizon_resleep
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id != 'expired' or not fresh }}"
+        then:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.bizon_resleep
 
 script:
   # Dashboard buttons (Night standby row): Normal -> No Battery (Standby),
@@ -425,6 +449,11 @@ script:
             value_template: >-
               {{ inverter == '6kw' and is_state('binary_sensor.bizon_awake', 'off') }}
         then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.bizon_resleep_set
+            data:
+              timestamp: "{{ as_timestamp(now()) }}"
           - action: input_boolean.turn_on
             target:
               entity_id: input_boolean.bizon_resleep
