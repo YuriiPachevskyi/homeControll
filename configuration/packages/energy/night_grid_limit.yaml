@@ -15,9 +15,9 @@
 #    the cascade sheds heating / boiler and boiler night heating does not
 #    switch TENs on while it lasts.
 # 2. Guard: Deye 6kW night standby and the night charge of both Deyes (Save +
-#    Normal / Full Night Charge) exclude each other. Standby turned on in such
+#    Night normal / full charge) exclude each other. Standby turned on in such
 #    a mode is turned off again; one of these modes selected while standby is
-#    on becomes Save + 5kW Night Charge. Both with a notification.
+#    on becomes Save + Night 5kW charge. Both with a notification.
 input_number:
   night_grid_import_limit:
     name: Night grid import limit
@@ -107,9 +107,9 @@ automation:
   - id: deye_night_mode_guard
     alias: Deye night charge mode guard
     initial_state: true
-    description: Deye 6kW night standby cannot be on together with Save + Normal / Full
-      Night Charge (both Deyes charge at night). Standby on in such a mode -> off again;
-      such a mode selected with standby on -> Save + 5kW Night Charge.
+    description: Deye 6kW night standby cannot be on together with Save + Night normal
+      / full charge (both Deyes charge at night). Standby on in such a mode -> off again;
+      such a mode selected with standby on -> Save + Night 5kW charge.
     triggers:
     - trigger: state
       entity_id: input_boolean.deye_6kw_night_standby
@@ -118,8 +118,8 @@ automation:
     - trigger: state
       entity_id: input_select.selling_mode
       to:
-      - Save + Normal Night Charge
-      - Save + Full Night Charge
+      - Save + Night normal charge
+      - Save + Night full charge
       id: mode_both
     conditions:
     - condition: state
@@ -128,8 +128,8 @@ automation:
     - condition: state
       entity_id: input_select.selling_mode
       state:
-      - Save + Normal Night Charge
-      - Save + Full Night Charge
+      - Save + Night normal charge
+      - Save + Night full charge
     actions:
     - choose:
       - conditions:
@@ -143,19 +143,19 @@ automation:
           data:
             title: Deye
             message: 'Deye 6kW night standby недоступний: вибрано {{ states(''input_select.selling_mode'')
-              }} (нічна зарядка обох Deye). Для standby вибери Save + 5kW Night Charge.'
+              }} (нічна зарядка обох Deye). Для standby вибери Save + Night 5kW charge.'
             to: yurii_only
       default:
       - action: input_select.select_option
         target:
           entity_id: input_select.selling_mode
         data:
-          option: Save + 5kW Night Charge
+          option: Save + Night 5kW charge
       - action: script.notify_all
         data:
           title: Deye
           message: 'Увімкнено Deye 6kW night standby, тому нічна зарядка обох недоступна:
-            Selling mode -> Save + 5kW Night Charge. Щоб заряджати обидві, спершу вимкни
+            Selling mode -> Save + Night 5kW charge. Щоб заряджати обидві, спершу вимкни
             night standby.'
           to: yurii_only
     mode: queued

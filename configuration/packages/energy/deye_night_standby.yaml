@@ -48,10 +48,10 @@
 #  to the 1st, 23:10-06:30): the 6kW is woken and deye_state_controller
 #  charges it from the grid to 100 % (BMS calibration after weeks at the floor).
 #  Only while input_boolean.deye_6kw_full_charge_enabled is on (off by default).
-#  6kW night charge (binary_sensor.deye_6kw_night_grid_charge: Save + Normal /
-#  Full Night Charge with input_boolean.deye_6kw_night_standby off, 23:10-06:30)
+#  6kW night charge (binary_sensor.deye_6kw_night_grid_charge: Save + Night
+#  normal / full charge with input_boolean.deye_6kw_night_standby off, 23:10-06:30)
 #  works the same way: 6kW woken, no standby. With night standby on, or in
-#  Save + 5kW Night Charge, only the 5kW charges (busy5) and the 6kW sleeps.
+#  Save + Night 5kW charge, only the 5kW charges (busy5) and the 6kW sleeps.
 # Snow (input_boolean.deye_6kw_snow, set by hand when the 6kW panels are
 # covered - winter 2025/26 they gave 2-14 kWh a week for ~8 weeks while the
 # 5kW ones worked): the 6kW stays in Standby day and night (phase 4 at any
@@ -178,7 +178,7 @@ automation:
       # 6kW standby all night, it would be woken (another ~30 s house
       # blackout) at 23:10 anyway. Snow still puts it to standby before.
       night_mode: >-
-        {{ states('input_select.selling_mode') in ['Save + Normal Night Charge', 'Save + Full Night Charge']
+        {{ states('input_select.selling_mode') in ['Save + Night normal charge', 'Save + Night full charge']
            and is_state('input_boolean.deye_6kw_night_standby', 'off') }}
       grid: "{{ is_state('binary_sensor.deye_5kw_grid', 'on') }}"
       # 5 s poll, and unlike binary_sensor.deye_5kw_grid (30 s, reads off ~1 min

@@ -1,4 +1,4 @@
-# Save + Deye6 Charge: while binary_sensor.deye_6kw_priority_charge is on
+# Save + Day 6kW charge: while binary_sensor.deye_6kw_priority_charge is on
 # (packages/energy/conditions.yaml) deye_state_controller puts the 6kW in
 # grid charging (min SOC 100, all 6 programs Grid, max charge 3.5 kW). Its
 # grid port hangs on the 5kW SMART port, so "grid" charging takes the 5kW PV
@@ -15,7 +15,7 @@ automation:
   - id: deye_6kw_priority_charge_regulator
     alias: Deye 6kW priority charge regulator
     initial_state: true
-    description: Save + Deye6 Charge - regulates number.deye_6kw_battery_grid_charging_current
+    description: Save + Day 6kW charge - regulates number.deye_6kw_battery_grid_charging_current
       once a minute so the 6kW battery charges up to 3.5 kW from both PVs without grid
       import; back to 40 A when binary_sensor.deye_6kw_priority_charge goes off.
     triggers:
@@ -76,7 +76,7 @@ automation:
         then:
         - action: script.energy_log
           data:
-            message: 'Deye6 Charge: 6kW grid charge {{ cur_a | int }} -> {{ new_a }} A
+            message: 'Day 6kW charge: 6kW grid charge {{ cur_a | int }} -> {{ new_a }} A
               (5kW batt {{ b5 | int }} W, grid {{ g5 | int }} W, 6kW charge {{ charge6
               | int }} W)'
     mode: single
