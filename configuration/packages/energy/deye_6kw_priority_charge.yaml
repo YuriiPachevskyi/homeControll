@@ -97,6 +97,13 @@ automation:
       - input_number.deye_6kw_min_soc
       - input_number.charge_power_deye_6kw
       for: 00:00:30
+    # Solarman re-reads the program registers only every ~3 min, so the 30 s
+    # check still sees HA's optimistic value; check again after the read-back.
+    - trigger: state
+      entity_id:
+      - input_number.deye_6kw_min_soc
+      - input_number.charge_power_deye_6kw
+      for: 00:04:00
     - trigger: time_pattern
       minutes: /10
     actions:
