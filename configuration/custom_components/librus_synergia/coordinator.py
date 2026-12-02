@@ -4647,7 +4647,6 @@ class LibrusDataUpdateCoordinator(DataUpdateCoordinator[LibrusData]):
             return payloads.get(label) or {}
 
         self._cached_subjects = parse_id_name_map(payload("Subjects"), ("Subjects",))
-        self._cached_subjects = _translate_subjects(self._cached_subjects)  # homeControll local patch
         # Also by LID (`AccountId`) - the new descriptive grading names its
         # teachers that way, like the kindergarten timetable. A new dict (see
         # _apply_kindergarten_payloads).
@@ -6648,26 +6647,6 @@ class LibrusDataUpdateCoordinator(DataUpdateCoordinator[LibrusData]):
 # ----------------------------------------------------------------------
 
 
-# --- homeControll local patch: Ukrainian subject names (librus/apply_local_patches.py) ---
-def _load_subjects_uk() -> dict:
-    import json as _json
-    from pathlib import Path as _Path
-    try:
-        path = _Path(__file__).resolve().parents[2] / "librus" / "subjects_uk.json"
-        return _json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
-# Read once at import (HA imports custom integrations in an executor thread,
-# so this doesn't block the event loop); edits need an HA restart.
-_SUBJECTS_UK = _load_subjects_uk()
-
-
-def _translate_subjects(names: dict) -> dict:
-    return {k: f"{v} ({_SUBJECTS_UK[v]})" if v in _SUBJECTS_UK else v for k, v in names.items()}
-
-
 # --- homeControll local patch: fallback route (librus/apply_local_patches.py, patch 5) ---
 _FALLBACK_PROXY = "http://100.102.244.45:8888"  # tinyproxy on raspberrypi5 (PL), Tailscale-only
 
@@ -6687,7 +6666,7 @@ async def _choose_route(client) -> None:
     session._default_proxy = proxy
 
 
-# --- homeControll local patch: data cache (librus/apply_local_patches.py, patch 6, cache-v15) ---
+# --- homeControll local patch: data cache (librus/apply_local_patches.py, patch 6, cache-v16) ---
 _CACHE_MAX_AGE_ON_START = timedelta(hours=24)
 # Coordinator state kept across restarts so a restart never refetches it.
 _CACHE_EXTRA_ATTRS = (
@@ -6821,98 +6800,6 @@ async def _choose_route(client) -> None:
         hass.bus.async_fire("librus_route", {"route": "rpi5" if client._session._default_proxy else "direct"})
 
 
-def _hc_news(old, new) -> dict:
-    # New grades (descriptive + regular) and new inbox messages in `new`
-    # compared with the previous data - for the Telegram notification
-    # (packages/librus.yaml). At most 10 of each (a school-year reset or a
-    # changed account must not flood the chat).
-    subjects = new.subjects or {}
-    seen_d = {g.id for g in old.descriptive_grades}
-    seen_g = {g.id for g in old.grades}
-    seen_m = {m.id for m in old.messages}
-    grades = [
-        {"subject": subjects.get(g.subject_id, "?"),
-          "value": " · ".join(x for x in (g.value, getattr(g, "skill", None)) if x),
-          "date": (g.add_date or "")[:16]}
-        for g in new.descriptive_grades if g.id not in seen_d
-    ] + [
-        {"subject": subjects.get(g.subject_id, "?"), "value": g.value, "date": (g.add_date or "")[:16]}
-        for g in new.grades if g.id not in seen_g
-    ]
-    messages = [m for m in new.messages if m.id not in seen_m and m.mailbox == "inbox"]
-    # the other mailboxes shown under "Оголошення і заміни" (substitutions,
-    # alerts, justifications) and the school notices (ogłoszenia) - notices
-    # already carry their full text, no request needed
-    for kind in ("substitution_messages", "alert_messages", "justification_messages"):
-        seen = {m.id for m in getattr(old, kind, None) or []}
-        messages += [m for m in getattr(new, kind, None) or [] if m.id not in seen]
-    seen_n = {n.id for n in old.school_notices}
-    notices = [
-        {"subject": n.subject, "content": n.content, "start_date": n.start_date, "end_date": n.end_date}
-        for n in new.school_notices if n.id not in seen_n
-    ]
-    return {"grades": grades[:10], "messages": messages[:10], "notices": notices[:10]}
-
-
-_HC_ATT_DIR = "/config/librus/attachments"  # allowlist_external_dirs in configuration.yaml; not in git
-
-
-def _hc_save_attachment(message_id: str, filename: str, body: bytes) -> str:
-    import os
-    import time
-    folder = os.path.join(_HC_ATT_DIR, message_id)
-    os.makedirs(folder, exist_ok=True)
-    safe = "".join(ch if ch.isalnum() or ch in " ._-()" else "_" for ch in filename).strip() or "attachment"
-    path = os.path.join(folder, safe)
-    with open(path, "wb") as fh:
-        fh.write(body)
-    for root, _dirs, files in os.walk(_HC_ATT_DIR, topdown=False):  # keep two weeks
-        for name in files:
-            full = os.path.join(root, name)
-            if time.time() - os.path.getmtime(full) > 14 * 86400:
-                os.remove(full)
-        if root != _HC_ATT_DIR and not os.listdir(root):
-            os.rmdir(root)
-    return path
-
-
-async def _hc_announce(coordinator, news) -> None:
-    # Full text + attachments of each new message (opening it marks it read
-    # in Librus - the user chose that), then one `librus_news` event.
-    messages = []
-    for m in news["messages"]:
-        item = {"sender": m.sender_name, "topic": m.topic, "content": m.content, "files": [],
-                "mailbox": m.mailbox}
-        try:
-            raw = await coordinator.async_fetch_message(m.mailbox, m.id)
-            detail = (raw or {}).get("data") or {}
-            item["content"] = decode_message_content(detail.get("Message", "")) or m.content
-            for att in detail.get("attachments") or []:
-                if not isinstance(att, dict) or att.get("id") is None:
-                    continue
-                name = att.get("filename") or f"attachment-{att['id']}"
-                try:
-                    # upstream's (v0.12.0+): attachment id first, returns AttachmentFileData
-                    file = await coordinator.async_download_attachment(str(att["id"]), m.id)
-                    item["files"].append(await coordinator.hass.async_add_executor_job(
-                        _hc_save_attachment, m.id, name, file.content))
-                except Exception as err:
-                    _LOGGER.warning("Librus news: attachment %s of message %s not downloaded: %s", name, m.id, err)
-        except Exception as err:
-            _LOGGER.warning("Librus news: message %s not opened (%s) - sending the preview", m.id, err)
-        if len(item["content"] or "") > 3500:
-            item["content"] = item["content"][:3500].rstrip() + "…"
-        messages.append(item)
-    notices = []
-    for n in news["notices"]:
-        n = dict(n, content=(n["content"] or "").replace("\r\n", "\n"))
-        if len(n["content"] or "") > 3500:
-            n["content"] = n["content"][:3500].rstrip() + "…"
-        notices.append(n)
-    coordinator.hass.bus.async_fire("librus_news", {"grades": news["grades"], "messages": messages,
-                                                    "notices": notices})
-
-
 def _cache_path(coordinator) -> str:
     return coordinator.hass.config.path(".storage", f"librus_cache_{coordinator.config_entry.entry_id}.pickle")
 
@@ -7022,14 +6909,6 @@ async def _async_update_data_cached(self) -> LibrusData:
     if self.last_success_at == succeeded_before:
         return data
     self.hass.bus.async_fire("librus_refreshed", {})  # packages/librus.yaml: stale-data alert
-    previous = self.data if self.data is not None else (cached[1] if cached else None)
-    if previous is not None:
-        try:
-            news = _hc_news(previous, data)
-            if news["grades"] or news["messages"] or news["notices"]:  # packages/librus.yaml: Telegram
-                self.hass.async_create_background_task(_hc_announce(self, news), "librus_news")
-        except Exception as err:
-            _LOGGER.warning("Librus news not computed: %s", err)
     try:
         await self.hass.async_add_executor_job(_cache_write, path, data, _cache_extras(self))
     except Exception as err:

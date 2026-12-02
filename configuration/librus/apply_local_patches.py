@@ -18,18 +18,14 @@ step when a patch is added or dropped:
    activities outside the timetable (calendar.py, v0.12.34) and the "test
    within 24 hours" start (binary_sensor.py, v0.12.37) and the activity
    ends of the School day end sensor (sensor.py, v0.12.44).
-2. Subject names: "<Polish> (<Ukrainian>)" from librus/subjects_uk.json,
-   applied where the integration builds its subject id -> name map, so the
-   translation shows up in every sensor, the calendars and the cards.
+2. (Dropped 2026-11-25: subject names "<Polish> (<Ukrainian>)" are now
+   upstream's own option, Configure -> Names, filled from
+   librus/subjects_uk.json.)
 3. (Dropped in v0.12.9: upstream now shows descriptive grades' `Map`
    value and skill name itself, and the cards read the full `grades` list.)
-4. Minute tick: next exam works out "today" (days_until) only when its
-   state is written, i.e. after a Librus refresh, and Librus is polled just
-   3 times a day (see automation librus_scheduled_refresh - an hourly-plus
-   poll got the HA server's IP blocked), so it re-writes its state every
-   minute from the data already loaded - no Librus request involved. Since
-   v0.12.9 upstream re-writes next/current lesson itself at each lesson
-   start/end, so those two are no longer ticked.
+4. (Dropped 2026-11-25: the minute tick of the next exam's days_until -
+   the exam countdown card counts the days itself from the date, and
+   nothing else here reads the attribute.)
 5. Fallback route: on 2026-09-24 every librus.pl host started silently
    dropping traffic from Ukrainian IPs (the HA server's and two other
    hosts' on different ISPs). Before each refresh a plain TCP connect to
@@ -73,14 +69,9 @@ step when a patch is added or dropped:
    parent checking the diary, not a poller.
    Each refresh fires a `librus_route` event (route: direct / rpi5) after
    patch 5 has chosen; packages/librus.yaml sends Telegram when it changes.
-   New grades / messages (inbox + the substitutions/alerts/justifications
-   mailboxes) / school notices (vs the previous data - the cache after a
-   restart, so nothing is re-announced) fire `librus_news` {grades,
-   messages, notices}; packages/librus.yaml sends them to Telegram. For each new
-   message the full text is fetched (which marks it read in Librus - the
-   user chose that) and its attachments are saved under
-   /config/librus/attachments/<message id>/ (allowlisted, not in git, kept
-   two weeks) so Telegram can send them as documents.
+   (New grades / letters / school notices for Telegram moved to
+   custom_components/librus_hc on 2026-11-25: it listens to upstream's
+   librus_synergia_new_* events and fires `librus_news` itself.)
    A successful refresh fires `librus_refreshed` - packages/librus.yaml
    alerts on Telegram when none came for over 30 h (stale cached data).
 7. School date: "today" (today's lessons, tomorrow, is_today, the week
@@ -99,14 +90,8 @@ step when a patch is added or dropped:
    serves is rebuilt; the resource URL gets a cache-busting "&hc=" suffix.
    The minified names change per release, so the places are found by
    pattern and `hass` by the nearest `X=this.hass` before each.
-9. Message attachments: since v0.12.0 upstream downloads them itself
-   (coordinator.async_download_attachment, a download view with the device
-   id in the path, and the Messages card's own button) - our own client
-   code and card edits are gone. What stays is an authenticated view
-   /api/librus_synergia/attachment/<message id>/<attachment id> on top of
-   upstream's download, served inline (last 5 files kept in memory for an
-   hour), which the letter reader card (www/librus-message-reader.js) signs
-   (auth/sign_path) and opens in a new tab.
+9. (Moved 2026-11-25 to custom_components/librus_hc: the inline
+   attachment view for the letter reader card.)
 10. School-day card (cards plugin): upstream asks the timetable calendar
    without activities outside the timetable ({extra:!0} is passed only by
    the Today-lessons, week and Tomorrow cards), so a day with an extra
@@ -160,69 +145,6 @@ TZ_PATCHES = {
     ],
 }
 
-SUBJECTS_LINE = '        self._cached_subjects = parse_id_name_map(payload("Subjects"), ("Subjects",))\n'
-SUBJECTS_PATCH = SUBJECTS_LINE + f"        self._cached_subjects = _translate_subjects(self._cached_subjects)  # {MARKER}\n"
-SUBJECTS_FUNC = f'''
-
-# --- {MARKER}: Ukrainian subject names (librus/apply_local_patches.py) ---
-def _load_subjects_uk() -> dict:
-    import json as _json
-    from pathlib import Path as _Path
-    try:
-        path = _Path(__file__).resolve().parents[2] / "librus" / "subjects_uk.json"
-        return _json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {{}}
-
-
-# Read once at import (HA imports custom integrations in an executor thread,
-# so this doesn't block the event loop); edits need an HA restart.
-_SUBJECTS_UK = _load_subjects_uk()
-
-
-def _translate_subjects(names: dict) -> dict:
-    return {{k: f"{{v}} ({{_SUBJECTS_UK[v]}})" if v in _SUBJECTS_UK else v for k, v in names.items()}}
-'''
-
-
-TICK_MARKER = f"{MARKER}: minute tick"
-TICK_MIXIN = (
-    "_SCHOOL_TZ = _ZoneInfo(\"Europe/Warsaw\")\n"
-    "\n\n"
-    f"class _MinuteTick:  # {TICK_MARKER}\n"
-    "    \"\"\"Re-write the state every minute from cached data (no Librus request).\"\"\"\n"
-    "\n"
-    "    async def async_added_to_hass(self) -> None:\n"
-    "        from datetime import timedelta as _timedelta\n"
-    "        from homeassistant.helpers.event import async_track_time_interval\n"
-    "        await super().async_added_to_hass()\n"
-    "        self.async_on_remove(async_track_time_interval(self.hass, self._minute_tick, _timedelta(minutes=1)))\n"
-    "\n"
-    "    @callback\n"
-    "    def _minute_tick(self, _now) -> None:\n"
-    "        self.async_write_ha_state()\n"
-)
-TICK_EDITS = [
-    ("_SCHOOL_TZ = _ZoneInfo(\"Europe/Warsaw\")\n", TICK_MIXIN),
-    ("class LibrusNextExamSensor(LibrusSensorBase):", "class LibrusNextExamSensor(_MinuteTick, LibrusSensorBase):"),
-]
-
-
-def patch_tick() -> None:
-    """Patch 4 - needs patch 1's _SCHOOL_TZ line as its anchor."""
-    path = INTEGRATION / "sensor.py"
-    text = path.read_text(encoding="utf-8")
-    if TICK_MARKER in text:
-        print("sensor.py: minute tick already patched")
-        return
-    for old, new in TICK_EDITS:
-        if text.count(old) != 1:
-            sys.exit(f"sensor.py: expected exactly one {old!r} - upstream changed, patch not applied")
-        text = text.replace(old, new)
-    path.write_text(text, encoding="utf-8")
-    print("sensor.py: minute tick patched")
-
-
 ROUTE_MARKER = f"{MARKER}: fallback route"
 ROUTE_ANCHOR = ("        if self.data is not None and self._in_quiet_hours():\n"
                 "            return self.data\n")
@@ -265,7 +187,7 @@ def patch_route() -> None:
 CACHE_MARKER = f"{MARKER}: data cache"
 CACHE_DEF = "    async def _async_update_data(self) -> LibrusData:\n"
 CACHE_RENAMED = f"    async def _async_update_data_upstream(self) -> LibrusData:  # {CACHE_MARKER}\n"
-CACHE_VERSION = "cache-v15"  # bump when CACHE_FUNC changes: re-applies the block in place
+CACHE_VERSION = "cache-v16"  # bump when CACHE_FUNC changes: re-applies the block in place
 CACHE_FUNC = f"""
 
 # --- {CACHE_MARKER} (librus/apply_local_patches.py, patch 6, {CACHE_VERSION}) ---
@@ -402,98 +324,6 @@ async def _choose_route(client) -> None:
         hass.bus.async_fire("librus_route", {{"route": "rpi5" if client._session._default_proxy else "direct"}})
 
 
-def _hc_news(old, new) -> dict:
-    # New grades (descriptive + regular) and new inbox messages in `new`
-    # compared with the previous data - for the Telegram notification
-    # (packages/librus.yaml). At most 10 of each (a school-year reset or a
-    # changed account must not flood the chat).
-    subjects = new.subjects or {{}}
-    seen_d = {{g.id for g in old.descriptive_grades}}
-    seen_g = {{g.id for g in old.grades}}
-    seen_m = {{m.id for m in old.messages}}
-    grades = [
-        {{"subject": subjects.get(g.subject_id, "?"),
-          "value": " · ".join(x for x in (g.value, getattr(g, "skill", None)) if x),
-          "date": (g.add_date or "")[:16]}}
-        for g in new.descriptive_grades if g.id not in seen_d
-    ] + [
-        {{"subject": subjects.get(g.subject_id, "?"), "value": g.value, "date": (g.add_date or "")[:16]}}
-        for g in new.grades if g.id not in seen_g
-    ]
-    messages = [m for m in new.messages if m.id not in seen_m and m.mailbox == "inbox"]
-    # the other mailboxes shown under "Оголошення і заміни" (substitutions,
-    # alerts, justifications) and the school notices (ogłoszenia) - notices
-    # already carry their full text, no request needed
-    for kind in ("substitution_messages", "alert_messages", "justification_messages"):
-        seen = {{m.id for m in getattr(old, kind, None) or []}}
-        messages += [m for m in getattr(new, kind, None) or [] if m.id not in seen]
-    seen_n = {{n.id for n in old.school_notices}}
-    notices = [
-        {{"subject": n.subject, "content": n.content, "start_date": n.start_date, "end_date": n.end_date}}
-        for n in new.school_notices if n.id not in seen_n
-    ]
-    return {{"grades": grades[:10], "messages": messages[:10], "notices": notices[:10]}}
-
-
-_HC_ATT_DIR = "/config/librus/attachments"  # allowlist_external_dirs in configuration.yaml; not in git
-
-
-def _hc_save_attachment(message_id: str, filename: str, body: bytes) -> str:
-    import os
-    import time
-    folder = os.path.join(_HC_ATT_DIR, message_id)
-    os.makedirs(folder, exist_ok=True)
-    safe = "".join(ch if ch.isalnum() or ch in " ._-()" else "_" for ch in filename).strip() or "attachment"
-    path = os.path.join(folder, safe)
-    with open(path, "wb") as fh:
-        fh.write(body)
-    for root, _dirs, files in os.walk(_HC_ATT_DIR, topdown=False):  # keep two weeks
-        for name in files:
-            full = os.path.join(root, name)
-            if time.time() - os.path.getmtime(full) > 14 * 86400:
-                os.remove(full)
-        if root != _HC_ATT_DIR and not os.listdir(root):
-            os.rmdir(root)
-    return path
-
-
-async def _hc_announce(coordinator, news) -> None:
-    # Full text + attachments of each new message (opening it marks it read
-    # in Librus - the user chose that), then one `librus_news` event.
-    messages = []
-    for m in news["messages"]:
-        item = {{"sender": m.sender_name, "topic": m.topic, "content": m.content, "files": [],
-                "mailbox": m.mailbox}}
-        try:
-            raw = await coordinator.async_fetch_message(m.mailbox, m.id)
-            detail = (raw or {{}}).get("data") or {{}}
-            item["content"] = decode_message_content(detail.get("Message", "")) or m.content
-            for att in detail.get("attachments") or []:
-                if not isinstance(att, dict) or att.get("id") is None:
-                    continue
-                name = att.get("filename") or f"attachment-{{att['id']}}"
-                try:
-                    # upstream's (v0.12.0+): attachment id first, returns AttachmentFileData
-                    file = await coordinator.async_download_attachment(str(att["id"]), m.id)
-                    item["files"].append(await coordinator.hass.async_add_executor_job(
-                        _hc_save_attachment, m.id, name, file.content))
-                except Exception as err:
-                    _LOGGER.warning("Librus news: attachment %s of message %s not downloaded: %s", name, m.id, err)
-        except Exception as err:
-            _LOGGER.warning("Librus news: message %s not opened (%s) - sending the preview", m.id, err)
-        if len(item["content"] or "") > 3500:
-            item["content"] = item["content"][:3500].rstrip() + "…"
-        messages.append(item)
-    notices = []
-    for n in news["notices"]:
-        n = dict(n, content=(n["content"] or "").replace("\\r\\n", "\\n"))
-        if len(n["content"] or "") > 3500:
-            n["content"] = n["content"][:3500].rstrip() + "…"
-        notices.append(n)
-    coordinator.hass.bus.async_fire("librus_news", {{"grades": news["grades"], "messages": messages,
-                                                    "notices": notices}})
-
-
 def _cache_path(coordinator) -> str:
     return coordinator.hass.config.path(".storage", f"librus_cache_{{coordinator.config_entry.entry_id}}.pickle")
 
@@ -603,14 +433,6 @@ async def _async_update_data_cached(self) -> LibrusData:
     if self.last_success_at == succeeded_before:
         return data
     self.hass.bus.async_fire("librus_refreshed", {{}})  # packages/librus.yaml: stale-data alert
-    previous = self.data if self.data is not None else (cached[1] if cached else None)
-    if previous is not None:
-        try:
-            news = _hc_news(previous, data)
-            if news["grades"] or news["messages"] or news["notices"]:  # packages/librus.yaml: Telegram
-                self.hass.async_create_background_task(_hc_announce(self, news), "librus_news")
-        except Exception as err:
-            _LOGGER.warning("Librus news not computed: %s", err)
     try:
         await self.hass.async_add_executor_job(_cache_write, path, data, _cache_extras(self))
     except Exception as err:
@@ -738,7 +560,7 @@ def patch_cards() -> None:
 
 SCHOOL_DAY_MARKER = f"/* {MARKER}: school-day extra activities */"
 SCHOOL_DAY_START = 'getStubConfig(){return{type:"custom:librus-school-day-card"}}'
-SCHOOL_DAY_END = 'he("librus-school-day-card")'
+SCHOOL_DAY_END = re.compile(r'(?<![\w$.])[\w$]+\("librus-school-day-card"\)')  # customElements define helper renamed (he -> ue in v0.16.50)
 SCHOOL_DAY_FETCH = re.compile(r"await [\w$]+\(this\.hass,[\w$]+,[\w$]+,[\w$]+\)")  # minified fn name changes (pt -> gt in v0.16.33, wt -> $t in v0.16.46)
 SCHOOL_DAY_SEG = 'e.substitution||e.roomChange||e.moved?"sub":""}'
 SCHOOL_DAY_CSS = ".seg.sub{"
@@ -752,7 +574,8 @@ def patch_school_day_card() -> None:
         print("cards: school-day extra activities already patched")
         return
     start = text.find(SCHOOL_DAY_START)
-    end = text.find(SCHOOL_DAY_END, start)
+    m = SCHOOL_DAY_END.search(text, max(start, 0))
+    end = m.start() if m else -1
     if start < 0 or end < 0:
         sys.exit("cards: school-day card not found - upstream changed, patch 10 not applied")
     body = text[start:end]
@@ -770,82 +593,6 @@ def patch_school_day_card() -> None:
     if gz.exists():
         gz.write_bytes(gzip.compress(text.encode("utf-8"), 9))
     print("cards: school-day extra activities patched (bump the Lovelace resource URL)")
-
-
-ATT_MARKER = f"{MARKER}: attachments"
-ATT_FUNC = f'''
-
-# --- {ATT_MARKER} (librus/apply_local_patches.py, patch 9) ---
-import re as _hc_re
-import time as _hc_time
-from urllib.parse import quote as _hc_quote
-
-from aiohttp import web as _hc_web
-from homeassistant.components.http import HomeAssistantView as _HcView
-from homeassistant.helpers.http import KEY_HASS as _HC_KEY_HASS
-
-_HC_ATT_CACHE: dict = {{}}
-
-
-class _HcAttachmentView(_HcView):
-    # The letter reader card (www/librus-message-reader.js) signs this path
-    # and opens it in a new tab - served inline, unlike upstream's
-    # /api/librus_synergia/attachment/<device>/<msg>/<att> (a download).
-    url = "/api/librus_synergia/attachment/{{message_id}}/{{attachment_id}}"
-    name = "api:librus_synergia:attachment_inline"
-    requires_auth = True
-
-    async def get(self, request, message_id: str, attachment_id: str):
-        if not (message_id.isdigit() and attachment_id.isdigit()):
-            return _hc_web.Response(status=400)
-        hass = request.app[_HC_KEY_HASS]
-        entries = hass.config_entries.async_loaded_entries(DOMAIN)
-        if not entries:
-            return _hc_web.Response(status=503, text="Librus is not loaded")
-        key = (message_id, attachment_id)
-        hit = _HC_ATT_CACHE.get(key)
-        if hit is None or _hc_time.time() - hit[0] > 3600:
-            try:
-                file = await entries[0].runtime_data.async_download_attachment(attachment_id, message_id)
-            except Exception as err:
-                _LOGGER.warning("Librus attachment %s/%s: %s", message_id, attachment_id, err)
-                return _hc_web.Response(status=502, text="Could not download the attachment from Librus")
-            hit = (_hc_time.time(), file.content,
-                   (file.content_type or "application/octet-stream").split(";")[0].strip(),
-                   file.filename or f"attachment-{{attachment_id}}")
-            _HC_ATT_CACHE[key] = hit
-            for old in sorted(_HC_ATT_CACHE, key=lambda k: _HC_ATT_CACHE[k][0])[:-5]:
-                del _HC_ATT_CACHE[old]
-        _, body, ctype, filename = hit
-        return _hc_web.Response(body=body, content_type=ctype, headers={{
-            "Content-Disposition": f"inline; filename*=UTF-8\'\'{{_hc_quote(filename)}}",
-            "Cache-Control": "private, max-age=3600",
-        }})
-
-
-_hc_orig_setup_services = async_setup_services
-
-
-def async_setup_services(hass: HomeAssistant) -> None:
-    _hc_orig_setup_services(hass)
-    if not hass.data.get("_hc_librus_attachment_view"):
-        hass.http.register_view(_HcAttachmentView())
-        hass.data["_hc_librus_attachment_view"] = True
-'''
-
-
-def patch_attachments() -> None:
-    """Patch 9 - see the module docstring."""
-    path = INTEGRATION / "services.py"
-    text = path.read_text(encoding="utf-8")
-    header = f"\n\n# --- {ATT_MARKER} (librus/apply_local_patches.py, patch 9) ---\n"
-    if ATT_FUNC in text:
-        print("services.py: attachments already patched")
-        return
-    if ATT_MARKER in text:  # an older version of the block - always the last thing in the file
-        text = text[:text.index(header)]
-    path.write_text(text + ATT_FUNC, encoding="utf-8")
-    print("services.py: attachments patched")
 
 
 def patch_file(name: str, edits: list[tuple]) -> str:
@@ -868,22 +615,11 @@ def main() -> None:
         sys.exit(f"{INTEGRATION} not found - is the integration installed?")
     for name, edits in TZ_PATCHES.items():
         print(patch_file(name, [(TZ_IMPORT_ANCHOR, TZ_IMPORT), *edits]))
-    coordinator = INTEGRATION / "coordinator.py"
-    text = coordinator.read_text(encoding="utf-8")
-    if MARKER in text:
-        print("coordinator.py: already patched")
-    else:
-        if text.count(SUBJECTS_LINE) != 1:
-            sys.exit("coordinator.py: subject map line not found - upstream changed, patch not applied")
-        coordinator.write_text(text.replace(SUBJECTS_LINE, SUBJECTS_PATCH) + SUBJECTS_FUNC, encoding="utf-8")
-        print("coordinator.py: patched")
-    patch_tick()
     patch_route()
     patch_cache()
     patch_school_date()
     patch_cards()
     patch_school_day_card()
-    patch_attachments()
     print("Restart Home Assistant for the patches to take effect.")
 
 

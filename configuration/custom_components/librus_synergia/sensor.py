@@ -23,20 +23,6 @@ from homeassistant.util import dt as dt_util
 from zoneinfo import ZoneInfo as _ZoneInfo  # homeControll local patch: school time zone
 _SCHOOL_TZ = _ZoneInfo("Europe/Warsaw")
 
-
-class _MinuteTick:  # homeControll local patch: minute tick
-    """Re-write the state every minute from cached data (no Librus request)."""
-
-    async def async_added_to_hass(self) -> None:
-        from datetime import timedelta as _timedelta
-        from homeassistant.helpers.event import async_track_time_interval
-        await super().async_added_to_hass()
-        self.async_on_remove(async_track_time_interval(self.hass, self._minute_tick, _timedelta(minutes=1)))
-
-    @callback
-    def _minute_tick(self, _now) -> None:
-        self.async_write_ha_state()
-
 from librus_synergia.models import (
     AttendanceTypeData,
     BehaviourGradeData,
@@ -360,6 +346,10 @@ def _point_grade_log(
             "weight": g.weight,
             "counts_to_average": g.counts_to_average,
             "date": g.add_date,
+            # The semester Librus files the grade under (1 or 2) - not always
+            # the one its date falls in (a grade entered after the semester
+            # boundary for work done before it), so cards split by this.
+            "semester": g.semester,
             "subject": data.subjects.get(g.subject_id) if g.subject_id is not None else None,
             "teacher": data.teachers.get(g.teacher_id) if g.teacher_id is not None else None,
             "comments": list(g.comments),
@@ -396,6 +386,7 @@ def _text_grade_attrs(
                 "value": g.value,
                 "category": g.category,
                 "date": g.date,
+                "semester": g.semester,
                 "teacher": data.teachers.get(g.teacher_id) if g.teacher_id is not None else None,
                 **_edit_attrs(edits, "text_grades", g.id),
             }
@@ -795,6 +786,8 @@ class LibrusSubjectAverageSensor(LibrusSensorBase):
                     else None
                 ),
                 "date": g.add_date,
+                # Librus's own semester for the grade (see _point_grade_log).
+                "semester": g.semester,
                 "comments": g.comments,
                 "teacher": data.teachers.get(g.teacher_id) if g.teacher_id is not None else None,
                 # Corrections: `improves` is the earlier grade's value on a
@@ -1807,7 +1800,12 @@ class LibrusBehaviourNoticesSensor(LibrusSensorBase):
             reverse=True,
         )[:5]
         categories = self.coordinator.data.note_categories
+        notes = self.coordinator.data.notes
         return {
+            # `recent` lists only the last few; the counts cover them all, so a
+            # card can tell praise from reprimands (the state counts both).
+            "positive": sum(1 for n in notes if n.sentiment == "positive"),
+            "negative": sum(1 for n in notes if n.sentiment == "negative"),
             "recent": [
                 {
                     "date": n.date,
@@ -2667,7 +2665,7 @@ _AGENDA_ADDED_DAYS = 30
 _AGENDA_ADDED_LISTED = 20
 
 
-class LibrusNextExamSensor(_MinuteTick, LibrusSensorBase):
+class LibrusNextExamSensor(LibrusSensorBase):
     """Date of the next graded assessment ("sprawdzian" and friends) from
     the Agenda feed. State is a date (`device_class: date`); attributes
     carry `days_until`, the subject, the category name, the description,
