@@ -82,6 +82,7 @@ from .coordinator import (
 from .absence_budget import MIN_HELD, AbsenceBudget, absence_budget
 from .absence_days import is_late_type_name
 from .catch_up import catch_up
+from .lesson_topics import topic_rows
 from .semester_summary import semester_summary
 from .exam_prep import ExamPrep, exam_prep, topics_as_dicts, week_load
 from .average_history import (
@@ -2856,42 +2857,16 @@ def _as_lesson_no(value: Any) -> int | None:
 class LibrusLessonTopicsSensor(LibrusSensorBase):
     """What was taught: lessons held with their topics (Librus's
     `Realizations`). The state is how many lessons today have a topic;
-    `today` and `recent` (the last 14 days, newest first) list them.
+    `today` and `recent` (the last 31 days, newest first) list them.
     `catch_up` is the latest absence: the lessons missed with their topics,
-    the homework given meanwhile and the day the student came back (see
-    catch_up.py)."""
+    the homework given meanwhile and the day the student came back, plus
+    `periods` with every absence of the last three weeks (see catch_up.py)."""
 
     _attr_translation_key = "lesson_topics"
     _unrecorded_attributes = frozenset({"today", "recent", "catch_up"})
 
     def __init__(self, coordinator: LibrusDataUpdateCoordinator, entry: LibrusConfigEntry) -> None:
         super().__init__(coordinator, entry, "lesson_topics")
-
-    def _rows(self, since: str) -> list[dict[str, Any]]:
-        data = self.coordinator.data
-        # Lessons the student missed (a non-presence attendance record on the
-        # same date and lesson number) - "what to catch up on".
-        missed = {
-            ((a.date or "")[:10], _as_lesson_no(a.lesson_no))
-            for a in data.attendances
-            if (t := _attendance_type(data, a.type_id)) is not None and not t.is_presence_kind
-        }
-        rows = []
-        for t in data.lesson_topics:
-            day = (t.date or "")[:10]
-            if day < since:
-                continue
-            rows.append(
-                {
-                    "date": day,
-                    "lesson_no": t.lesson_no,
-                    "subject": data.subjects.get(t.subject_id) if t.subject_id is not None else None,
-                    "topic": t.topic,
-                    "is_trip": t.is_trip,
-                    "absent": (day, t.lesson_no) in missed,
-                }
-            )
-        return rows
 
     def _topics(self) -> dict[str, Any]:
         """`today`, `recent` and `catch_up` - worked out once per data
@@ -2900,17 +2875,17 @@ class LibrusLessonTopicsSensor(LibrusSensorBase):
 
         def build() -> dict[str, Any]:
             # Newest first, like `lesson_topics`; today's rows are among
-            # the last 14 days', so one pass gives both lists.
-            rows = self._rows(since=(today - timedelta(days=14)).isoformat())
+            # the last 31 days', so one pass gives both lists.
+            rows = topic_rows(self.coordinator.data, since=(today - timedelta(days=31)).isoformat())
             today_iso = today.isoformat()
             return {
                 "today": sorted(
                     (r for r in rows if r["date"] == today_iso),
                     key=lambda r: r["lesson_no"] or 0,
                 ),
-                # 80 rows ~ the 10 school days the companion Lesson topics
+                # 200 rows ~ the 20 school days the companion Lesson topics
                 # card can be set to show - don't cut it shorter.
-                "recent": rows[:80],
+                "recent": rows[:200],
                 "catch_up": catch_up(self.coordinator.data, today),
             }
 
