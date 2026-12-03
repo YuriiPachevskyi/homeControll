@@ -22,10 +22,13 @@
 #     (floor = input_number.deye_6kw_export_soc, in winter the 6kW min SOC),
 #     6kW load < 3 kW (a smaller high load only drains it faster):
 #     5kW -> No Battery (retried up to 10 min if ignored). Once a night.
-#  2/3. 6kW battery at the floor (or 6kW load > 4 kW, night charge, monthly full
-#     charge, boost, 5kW battery selling, 05:00, grid off for 2 min): 5kW ->
-#     Capacity. Off-grid the 6kW would go on below the floor, so this is retried
-#     every minute.
+#     Grid outage (5kW grid off for 2 min or < 150 V): phase 1 also runs, with
+#     input_number.deye_6kw_outage_soc as the floor instead (the 6kW off-grid
+#     goes below its grid min SOC), so the 5kW battery is kept for later.
+#  2/3. 6kW battery at the floor (outage floor during an outage; or 6kW load
+#     > 4 kW, night charge, monthly full charge, 5kW battery selling, 05:00):
+#     5kW -> Capacity. Off-grid the 6kW would go on below the floor, so this is
+#     retried every minute.
 #  4. Only while input_boolean.deye_6kw_night_standby is on.
 #     5kW Normal for 3 min, SMART port back (6kW grid > 180 V), 5kW battery
 #     above its min SOC, 6kW battery at the floor: 6kW -> No Battery; the house is
@@ -58,7 +61,7 @@
 # time and SOC, no PV wake). Turn snow off when the panels are clear, the PV
 # wake then works again. The monthly full charge still wakes it.
 # Manual standby (dashboard buttons, reason 'manual') is immune until the next
-# 05:00: only the 6kW floor, a 6kW overload, a grid loss or a 6kW that is
+# 05:00: only the 6kW floor (outage floor off-grid), a 6kW overload or a 6kW that is
 # really down end it (no busy5 / daytime / PV wake / full charge).
 # Bizon (wake on power): if it is asleep when the 6kW is written, it is put back
 # to sleep 1 min after it boots (input_boolean.bizon_resleep).
@@ -97,6 +100,15 @@ input_number:
     unit_of_measurement: kW
     mode: box
   # ... and only if the rest of today is forecast at least this sunny
+  # 6kW SOC floor for the 5kW standby during a grid outage (phase 1/2)
+  deye_6kw_outage_soc:
+    name: "Deye 6kW outage SOC"
+    icon: mdi:battery-alert
+    min: 20
+    max: 90
+    step: 5
+    unit_of_measurement: "%"
+    mode: box
   deye_6kw_wake_sunny:
     name: "Deye 6kW wake sunny"
     icon: mdi:weather-partly-cloudy
@@ -205,6 +217,10 @@ automation:
       grid_gone: >-
         {{ not grid and now() - states.binary_sensor.deye_5kw_grid.last_changed
            > timedelta(minutes=2) }}
+      # Grid outage: the 5kW standby may go on down to the outage floor
+      outage: "{{ grid_gone or grid_v_low }}"
+      floor_eff: >-
+        {{ states('input_number.deye_6kw_outage_soc') | float(40) if outage else floor6 }}
       # Things the 5kW battery is needed for at night
       busy5: >-
         {{ full_charge
@@ -270,7 +286,7 @@ automation:
               - condition: template
                 value_template: >-
                   {{ mode5 == 'No Battery'
-                     and (soc6 <= floor6 + 0.5 or overload6 or grid_gone or down6
+                     and (soc6 <= floor_eff + 0.5 or overload6 or down6
                           or (not immune5 and (busy5 or not night or morning))) }}
             sequence:
               - action: script.deye_night_standby_set
@@ -278,9 +294,8 @@ automation:
                   inverter: 5kw
                   option: Capacity
                   reason: >-
-                    {{ '6kW battery ' ~ (soc6 | int) ~ ' %' if soc6 <= floor6 + 0.5
+                    {{ ('outage, ' if outage else '') ~ '6kW battery ' ~ (soc6 | int) ~ ' %' if soc6 <= floor_eff + 0.5
                        else '6kW load over 4 kW' if overload6
-                       else 'grid lost' if grid_gone
                        else '6kW not Normal' if down6
                        else '5kW battery needed' if busy5 else 'morning' }}
           # Phase 1: 5kW standby, the 6kW battery carries the house. Once a
@@ -291,12 +306,12 @@ automation:
                 value_template: >-
                   {% set age = now().timestamp() - started %}
                   {% set dev = states.sensor.deye_5kw_device_state %}
-                  {{ winter and night and dark and grid and not busy5
+                  {{ winter and night and dark and (grid or outage) and not busy5
                      and states('sensor.deye_6kw_load_power') | float(0) < 3000
                      and mode5 == 'Capacity' and mode6 == 'Capacity'
                      and dev.state == 'Normal'
                      and is_state('sensor.deye_6kw_device_state', 'Normal')
-                     and soc6 >= floor6 + 2
+                     and soc6 >= floor_eff + 2
                      and (age > 14 * 3600
                           or (120 <= age < 600 and dev.last_changed.timestamp() < started
                               and (age | int) % 120 < 60)) }}
@@ -314,7 +329,7 @@ automation:
                 data:
                   inverter: 5kw
                   option: No Battery
-                  reason: "6kW battery {{ soc6 | int }} %"
+                  reason: "{{ 'outage, ' if outage else '' }}6kW battery {{ soc6 | int }} %"
           # Phase 4: 6kW standby, the 5kW carries the house through it.
           # Snow: at any time and SOC.
           - conditions:
