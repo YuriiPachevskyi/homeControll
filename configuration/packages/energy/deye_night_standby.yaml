@@ -27,7 +27,10 @@
 #     goes below its grid min SOC), so the 5kW battery is kept for later.
 #  2/3. 6kW battery at the floor (outage floor during an outage; or 6kW load
 #     > 4 kW, night charge, monthly full charge, 5kW battery selling, 05:00):
-#     5kW -> Capacity. Off-grid the 6kW would go on below the floor, so this is
+#     5kW -> Capacity. Boiler night heating (binary_sensor.boiler_night_needs_5kw)
+#     wakes it even from a manual standby; once the boiler is hot
+#     (binary_sensor.boiler_night_done) it no longer counts and phase 1 may
+#     put the 5kW back to standby the same night. Off-grid the 6kW would go on below the floor, so this is
 #     retried every minute.
 #  4. Only while input_boolean.deye_6kw_night_standby is on.
 #     5kW Normal for 3 min, SMART port back (6kW grid > 180 V), 5kW battery
@@ -221,11 +224,14 @@ automation:
       outage: "{{ grid_gone or grid_v_low }}"
       floor_eff: >-
         {{ states('input_number.deye_6kw_outage_soc') | float(40) if outage else floor6 }}
+      # Boiler night heating until the boiler is hot: the TEN on the 6kW LOAD
+      # needs the 6kW on the grid, i.e. the 5kW SMART port alive
+      boiler5: "{{ is_state('binary_sensor.boiler_night_needs_5kw', 'on') }}"
       # Things the 5kW battery is needed for at night
       busy5: >-
         {{ full_charge
            or is_state('binary_sensor.deye_night_grid_charge', 'on')
-           or is_state('binary_sensor.boiler_night_heating', 'on')
+           or boiler5
            or (is_state('input_select.deye_system_state', 'Evening Export')
                and is_state('binary_sensor.selling_mode_save', 'off')
                and states('input_number.deye_5kw_export_soc') | float(100) < 100
@@ -286,7 +292,7 @@ automation:
               - condition: template
                 value_template: >-
                   {{ mode5 == 'No Battery'
-                     and (soc6 <= floor_eff + 0.5 or overload6 or down6
+                     and (soc6 <= floor_eff + 0.5 or overload6 or down6 or boiler5
                           or (not immune5 and (busy5 or not night or morning))) }}
             sequence:
               - action: script.deye_night_standby_set
@@ -297,6 +303,7 @@ automation:
                     {{ ('outage, ' if outage else '') ~ '6kW battery ' ~ (soc6 | int) ~ ' %' if soc6 <= floor_eff + 0.5
                        else '6kW load over 4 kW' if overload6
                        else '6kW not Normal' if down6
+                       else 'boiler night heating' if boiler5
                        else '5kW battery needed' if busy5 else 'morning' }}
           # Phase 1: 5kW standby, the 6kW battery carries the house. Once a
           # night; a write the 5kW ignored (still Normal, unchanged since the

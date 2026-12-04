@@ -13,6 +13,15 @@
 #    does not count the grid import as an overload. No grid (5kW grid voltage
 #    < 150 V) ends it at once: TENs off, min SOC back to normal; it resumes
 #    1 min after the grid is back.
+#    With the 5kW night standby (automation.deye_night_standby on, winter):
+#    the TEN only goes on once the 6kW is on the grid (5kW Capacity + Normal,
+#    6kW grid voltage > 180 V). Otherwise the off-grid 6kW would carry it from
+#    its battery and the cascade sheds it at once (2026-12-03 night: ON/OFF every
+#    10 min until 05:00, the boiler stayed cold). deye_night_standby wakes the
+#    5kW for it (binary_sensor.boiler_night_needs_5kw, even a manual standby).
+#    When the thermostat opens (relay on, 0 W for 5 min) the boiler is done for
+#    the night (input_datetime.boiler_night_heated, binary_sensor.boiler_night_done):
+#    TENs off, no 05:00 boost, and the 5kW may go back to standby.
 # Notifications: "Бойлер нагрівся" + 17:00 Eco reminder (boiler_notifications).
 automation:
   - id: '1731862602452'
@@ -62,6 +71,9 @@ automation:
       charge window, grid present) the 0.8 kW TEN heats from the grid; from
       05:00 the 1.2 kW TEN joins if the boiler still draws power. Both off when
       it ends. Re-checked every 10 min (not while overloaded) and after HA start.
+      With the 5kW night standby: TEN on only while the 6kW is on the grid
+      (6kW grid voltage > 180 V, 5kW Capacity/Normal); thermostat open for 5 min
+      = done for the night (TENs off, the 5kW may go back to standby).
     mode: queued
     max: 3
     triggers:
@@ -84,8 +96,87 @@ automation:
       - trigger: homeassistant
         event: start
         id: keep
+      # The 5kW woke from standby and its SMART port feeds the 6kW again
+      - trigger: numeric_state
+        entity_id: sensor.deye_6kw_grid_l1_voltage
+        above: 180
+        for:
+          minutes: 1
+        id: keep
+      # Thermostat open: relay on, but the 6kW load shows no TEN
+      - trigger: numeric_state
+        entity_id: sensor.boiler_ten_power_estimate
+        below: 1
+        for:
+          minutes: 5
+        id: heated
+      # ... or it was already hot when the relay went on (no crossing above)
+      - trigger: state
+        entity_id: switch.1560_boiler_ten_0_8_kwh
+        to: "on"
+        for:
+          minutes: 5
+        id: heated
+    variables:
+      # The 6kW is on the grid: a TEN on its LOAD port is fed from the grid,
+      # not from its battery (5kW in standby = SMART port dead = 6kW off-grid)
+      on_grid6: >-
+        {{ states('sensor.deye_6kw_grid_l1_voltage') | float(0) > 180
+           and is_state('select.deye_5kw_battery_operation_mode', 'Capacity')
+           and is_state('sensor.deye_5kw_device_state', 'Normal') }}
     actions:
       - choose:
+          - alias: Thermostat open - done for the night (with the 5kW night standby)
+            conditions:
+              - condition: trigger
+                id: heated
+              - condition: state
+                entity_id: binary_sensor.boiler_night_heating
+                state: "on"
+              - condition: template
+                value_template: >-
+                  {% set est = states.sensor.boiler_ten_power_estimate %}
+                  {{ is_state('switch.1560_boiler_ten_0_8_kwh', 'on')
+                     and now() - states['switch.1560_boiler_ten_0_8_kwh'].last_changed >= timedelta(minutes=5)
+                     and est.state | float(1) < 1
+                     and now() - est.last_changed >= timedelta(minutes=5) }}
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.boiler_night_heated
+                data:
+                  timestamp: "{{ now().timestamp() }}"
+              - delay: "00:00:02"
+              - if:
+                  - condition: state
+                    entity_id: binary_sensor.boiler_night_done
+                    state: "on"
+                then:
+                  - action: switch.turn_off
+                    target:
+                      entity_id:
+                        - switch.1560_boiler_ten_0_8_kwh
+                        - switch.1561_boiler_ten_1_2_kwh
+                  # Let deye_night_standby phase 1 run again tonight (it runs
+                  # once per 14 h, counted from input_datetime.deye_5kw_standby_started)
+                  - if:
+                      - condition: template
+                        value_template: >-
+                          {{ now().timestamp() - state_attr('input_datetime.deye_5kw_standby_started', 'timestamp') | float(0)
+                             < 14 * 3600 }}
+                    then:
+                      - action: input_datetime.set_datetime
+                        target:
+                          entity_id: input_datetime.deye_5kw_standby_started
+                        data:
+                          timestamp: "{{ now().timestamp() - 15 * 3600 }}"
+                  - action: script.energy_log
+                    data:
+                      message: "Boiler night: heated, TENs OFF (5kW may go back to standby)"
+                else:
+                  - action: script.energy_log
+                    data:
+                      message: "Boiler night: thermostat open (heated)"
           - conditions:
               - condition: trigger
                 id: keep
@@ -95,8 +186,32 @@ automation:
               - condition: state
                 entity_id: binary_sensor.any_device_high_power
                 state: "off"
+              - condition: state
+                entity_id: binary_sensor.boiler_night_done
+                state: "off"
             sequence:
               - delay: "00:00:{{ '15' if trigger.platform == 'homeassistant' else '00' }}"
+              # 5kW still in standby (6kW off-grid): wait, deye_night_standby
+              # wakes it; the 6kW grid voltage trigger comes back here
+              - if:
+                  - condition: template
+                    value_template: "{{ not on_grid6 }}"
+                then:
+                  - if:
+                      - condition: template
+                        value_template: "{{ is_state('switch.1560_boiler_ten_0_8_kwh', 'on') or is_state('switch.1561_boiler_ten_1_2_kwh', 'on') }}"
+                    then:
+                      - action: switch.turn_off
+                        target:
+                          entity_id:
+                            - switch.1560_boiler_ten_0_8_kwh
+                            - switch.1561_boiler_ten_1_2_kwh
+                  - action: script.energy_log
+                    data:
+                      message: >-
+                        Boiler night: waiting for the 6kW grid (5kW {{ states('select.deye_5kw_battery_operation_mode') }},
+                        6kW grid {{ states('sensor.deye_6kw_grid_l1_voltage') | int(0) }} V)
+                  - stop: 6kW off-grid
               - variables:
                   # Stays on once on; before 05:00 only the 0.8 kW TEN
                   boost: >-
@@ -267,6 +382,28 @@ template:
         availability: "{{ is_number(states('sensor.boiler_ten_energy_estimate')) }}"
 
   - binary_sensor:
+      # Night heating finished for tonight (thermostat opened, see
+      # boiler_night_heating), only with the 5kW night standby in use; then
+      # the 5kW is not kept awake for the boiler any more
+      - name: "Boiler night done"
+        unique_id: boiler_night_done
+        default_entity_id: binary_sensor.boiler_night_done
+        icon: mdi:water-boiler-off
+        state: >-
+          {{ is_state('binary_sensor.boiler_night_heating', 'on')
+             and is_state('automation.deye_night_standby', 'on')
+             and is_state('binary_sensor.summer_season', 'off')
+             and now().timestamp() - state_attr('input_datetime.boiler_night_heated', 'timestamp') | float(0)
+                 < 8 * 3600 }}
+      # The night heating needs the 5kW out of standby (its SMART port feeds
+      # the 6kW grid port, the boiler hangs on the 6kW LOAD)
+      - name: "Boiler night needs 5kW"
+        unique_id: boiler_night_needs_5kw
+        default_entity_id: binary_sensor.boiler_night_needs_5kw
+        icon: mdi:water-boiler-alert
+        state: >-
+          {{ is_state('binary_sensor.boiler_night_heating', 'on')
+             and is_state('binary_sensor.boiler_night_done', 'off') }}
       # Boiler mode Night, night charge window and the grid is there (5 s
       # 5kW grid voltage; while it is unavailable the 30 s grid sensor)
       - name: "Boiler night heating"
@@ -300,6 +437,14 @@ utility_meter:
   boiler_ten_energy_estimate_daily:
     source: sensor.boiler_ten_energy_estimate
     cycle: daily
+
+input_datetime:
+  # Last time the night heating saw the thermostat open (boiler hot)
+  boiler_night_heated:
+    name: Boiler night heated
+    icon: mdi:water-boiler
+    has_date: true
+    has_time: true
 
 input_select:
   boiler_mode:
