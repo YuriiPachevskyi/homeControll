@@ -170,3 +170,21 @@ template:
              and not is_state('binary_sensor.deye_grid_present', 'off')
              and not is_state('binary_sensor.deye_6kw_full_charge', 'on')
              and (soc6 < 97 or (soc6 < 100 and is_state('binary_sensor.deye_6kw_priority_charge', 'on'))) }}
+
+      # The 5kW battery is really full: high voltage with the charge current
+      # tapered off. The BMS SOC (PYLON protocol) drifts and reads 100 % long
+      # before the pack is full (2026-12-03: +10 kWh charged at "100 %",
+      # 55.2-55.9 V at 60-100 A), and it only re-syncs on a real full charge,
+      # so the Save logic must not trust SOC 100. A real full charge ends at
+      # ~56.8-57.3 V with the current falling (2026-11-07); 55.5 V at <= 15 A
+      # cannot happen on a pack that is not near the top of the LFP knee.
+      # battery_current < 0 = charging.
+      - name: "Deye 5kW battery full"
+        unique_id: deye_5kw_battery_full
+        default_entity_id: binary_sensor.deye_5kw_battery_full
+        icon: mdi:battery-check
+        delay_on: "00:02:00"
+        state: >-
+          {% set v = states('sensor.deye_5kw_battery_voltage') | float(0) %}
+          {% set i = states('sensor.deye_5kw_battery_current') | float(-999) %}
+          {{ v >= 55.5 and i > -15 }}
