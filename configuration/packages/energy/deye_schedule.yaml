@@ -103,7 +103,7 @@ automation:
       and Save + Night normal/full charge switch to SOC 100 + the state's export limit, so the PV
       surplus is sold but the battery is not (5kW grid peak shaving no longer does this
       since the firmware update). Save + Night normal/full charge is never reset by any automation;
-      from 23:10 to 06:30 (binary_sensor.deye_night_grid_charge, grid present) the 5kW
+      from 00:00 to 06:30 (binary_sensor.deye_night_grid_charge, grid present) the 5kW
       gets min SOC 85 (Normal, 5kW) / 100 (Full) with grid charging on (all 6 programs
       Grid); in Normal / Full the 6kW too (binary_sensor.deye_6kw_night_grid_charge,
       not while Deye 6kW night standby is on), its charge power at least 1.5 kW; the grid import does not count as a cascade
@@ -114,7 +114,7 @@ automation:
       down to, in winter its discharge floor = the night standby floor in
       packages/energy/deye_night_standby.yaml) in every state except Force selling and while the 6kW
       sells its battery. While
-      binary_sensor.deye_6kw_full_charge is on (winter, the night to the 1st, 23:10-06:30)
+      binary_sensor.deye_6kw_full_charge is on (winter, the night to the 1st, 00:00-06:30)
       the 6kW charges from the grid to 100 % (min SOC 100, all 6 programs Grid) and the
       5kW min SOC is held at its current SOC so the 5kW battery does not feed it. 6kW
       energy pattern is Battery First in Save and Save + Night normal/full charge, Load First otherwise.

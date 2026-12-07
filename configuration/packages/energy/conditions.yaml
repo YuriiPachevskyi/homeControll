@@ -89,14 +89,15 @@ template:
 
       # Night tariff grid charging window: the night charge modes charge both
       # Deyes (binary_sensor.deye_night_grid_charge), the monthly full charge
-      # (binary_sensor.deye_6kw_full_charge) the 6kW. Change the times only here.
+      # (binary_sensor.deye_6kw_full_charge) the 6kW. 00:00-06:30 (was 23:10).
+      # Change the times only here.
       - name: "Night charge window"
         unique_id: night_charge_window
         default_entity_id: binary_sensor.night_charge_window
         icon: mdi:weather-night
         state: >-
           {% set t = now().strftime('%H:%M') %}
-          {{ t >= '23:10' or t < '06:30' }}
+          {{ t < '06:30' }}
 
       # Real grid at the 5kW input: 5 s grid voltage (>= 150 V), while that is
       # unavailable the 30 s grid sensor (same test as boiler night heating).

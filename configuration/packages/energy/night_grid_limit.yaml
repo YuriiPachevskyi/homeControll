@@ -1,7 +1,7 @@
 # Night grid import limit and the night charge mode guard.
 #
 # 1. Import limit (input_number.night_grid_import_limit, 4 kW): in the night
-#    charge window (23:10-06:30, any mode: night charge, monthly full charge,
+#    charge window (00:00-06:30, any mode: night charge, monthly full charge,
 #    boiler night) the total grid import at the 5kW (sensor.deye_5kw_grid_power,
 #    the 6kW and the whole house hang behind it) is kept below the limit. The
 #    house and the boiler come first, the batteries get what is left: every
