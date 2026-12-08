@@ -90,7 +90,9 @@ automation:
       6kW discharge SOC for Evening Export (selling) from input_number.deye_6kw_export_soc
       (changing either re-applies the settings); in Save and Save + Night normal/full charge the
       5kW slider is the 5kW discharge floor in every state, Idle included (Normal selling and
-      Force selling keep Idle at 35). input_select.selling_mode Save forces export 100 W in all states, so PV charges
+      Force selling keep Idle at 35). In Save, Save + Night normal/full/5kW charge and
+      Save + Day 6kW charge the 5kW discharge power is a fixed 1.8 kW in every state
+      (save_discharge_power_5kw), Normal / Force selling keep the per-state values. input_select.selling_mode Save forces export 100 W in all states, so PV charges
       the 5kW battery and nothing is sold (min SOC alone does not charge, in Export
       First the Deye sells PV before charging); in Morning Export and Max Solar it sells
       only once the 5kW battery is full, same as Save + Night normal/full charge (full_sell). Force
@@ -230,6 +232,9 @@ automation:
         # ... and the 6kW too (not in 5kW mode, not with 6kW night standby on)
         night_charge_6kw: '{{ is_state(''binary_sensor.deye_6kw_night_grid_charge'', ''on'') }}'
         max_discharge_power_5kw: 2400
+        # Save / Save + Night / Save + Day 6kW: fixed 5kW battery discharge
+        # power in every state (house load may be covered from the battery)
+        save_discharge_power_5kw: 1.8
         smart_limit: '{{ ([states(''sensor.deye_5kw_smart_discharge_limit'') | float(300),
           max_discharge_power_5kw] | min / 1000) | round(2) }}'
         is_selling_6kw: '{{ is_state(''input_boolean.deye_6kw_battery_selling'', ''on'')
@@ -355,7 +360,8 @@ automation:
         target:
           entity_id: input_number.deye_5kw_discharge_power
         data:
-          value: '{{ s[''5kw_power''] }}'
+          value: '{{ save_discharge_power_5kw if save or save_night else s[''5kw_power'']
+            }}'
       - if:
         - condition: template
           value_template: '{{ grid_charge_6kw or boiler_night or trigger.id in [''full_charge_changed'',
