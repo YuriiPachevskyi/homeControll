@@ -3,35 +3,55 @@
 # with "user — title" lines only while something is playing.
 # API key "HomeAssistant" was created in Jellyfin (Dashboard -> API Keys).
 # While Bizon sleeps the sensors are unavailable and the card stays hidden.
-rest:
-  - resource: http://192.168.1.4:8096/Sessions?activeWithinSeconds=600
+# Not a `rest:` sensor on purpose: it polled a sleeping Bizon every 10 s (an ERROR each time)
+# and held HA startup. Here the request goes out only while binary_sensor.bizon_awake is on.
+rest_command:
+  jellyfin_sessions:
+    url: http://192.168.1.4:8096/Sessions?activeWithinSeconds=600
     headers:
       Authorization: !secret jellyfin_auth
-    scan_interval: 10
     timeout: 5
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        seconds: "/10"
+      - trigger: state
+        entity_id: binary_sensor.bizon_awake
+    actions:
+      - variables:
+          jf: null
+      - if: "{{ is_state('binary_sensor.bizon_awake', 'on') }}"
+        then:
+          - action: rest_command.jellyfin_sessions
+            response_variable: jf
+            continue_on_error: true
     sensor:
       - name: "Jellyfin playing"
-        unique_id: jellyfin_playing
+        unique_id: jellyfin_playing_tpl
         icon: mdi:movie-open-play
+        availability: "{{ jf is mapping and jf.status | default(0) == 200 and jf.content is list }}"
         state_class: measurement
-        value_template: >-
-          {{ value_json | selectattr('NowPlayingItem', 'defined') | list | count }}
+        state: >-
+          {{ jf.content | selectattr('NowPlayingItem', 'defined') | list | count }}
       # Sum of all playback positions, seconds: changes only while something
       # really plays, stays the same on pause (packages/bizon_autosuspend.yaml).
       - name: "Jellyfin position"
-        unique_id: jellyfin_position
+        unique_id: jellyfin_position_tpl
         icon: mdi:movie-open-play
-        value_template: >-
-          {{ value_json | selectattr('NowPlayingItem', 'defined')
+        availability: "{{ jf is mapping and jf.status | default(0) == 200 and jf.content is list }}"
+        state: >-
+          {{ jf.content | selectattr('NowPlayingItem', 'defined')
              | map(attribute='PlayState.PositionTicks', default=0) | sum // 10000000 }}
       # One line per playing session, tab-separated for the Bizon card:
       # user, title, paused (1/0), progress %, device name.
       - name: "Jellyfin now playing"
-        unique_id: jellyfin_now_playing
+        unique_id: jellyfin_now_playing_tpl
         icon: mdi:movie-open-play
-        value_template: >-
+        availability: "{{ jf is mapping and jf.status | default(0) == 200 and jf.content is list }}"
+        state: >-
           {%- set ns = namespace(lines=[]) %}
-          {%- for s in value_json if s.NowPlayingItem is defined %}
+          {%- for s in jf.content if s.NowPlayingItem is defined %}
             {%- set n = s.NowPlayingItem %}
             {%- if n.Type == 'Episode' %}
               {%- set title = '%s S%02dE%02d — %s' | format(n.SeriesName, n.ParentIndexNumber | default(0), n.IndexNumber | default(0), n.Name) %}
