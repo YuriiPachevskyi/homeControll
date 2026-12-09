@@ -3,7 +3,7 @@
 # Boiler mode (input_select.boiler_mode, Home boiler row, tap to switch):
 #  - Sun: the power load cascade heats it from PV surplus only.
 #  - Night: the same in the day, and in the night charge window
-#    (binary_sensor.night_charge_window, 23:05-06:30) the 0.8 kW TEN heats
+#    (binary_sensor.night_charge_window, 23:05-06:55) the 0.8 kW TEN heats
 #    from the grid; from 05:00, if the boiler still draws power (its
 #    thermostat has not opened), the 1.2 kW TEN joins (2.0 kW). It starts at
 #    23:05, not just before the morning: the tank loses only
