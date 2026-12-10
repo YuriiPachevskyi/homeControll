@@ -31,6 +31,13 @@ automation:
       # A template reload can flip it off for a moment
       for: 00:00:10
       id: stop
+    # Off-grid guard: the 5kW battery is the only source then, so as soon as
+    # it discharges the 6kW grid charge drops to 0 A without waiting for the tick
+    - trigger: numeric_state
+      entity_id: sensor.deye_5kw_battery_power
+      above: 100
+      for: 00:00:10
+      id: discharge5
     conditions:
     - condition: template
       value_template: '{{ trigger.id == ''stop'' or is_state(''binary_sensor.deye_6kw_priority_charge'',
@@ -40,7 +47,9 @@ automation:
         voltage: 51
         default_a: 40
         max_w: 3500
-        margin_w: 150
+        # Bigger margin off-grid: the regulator reacts once a minute and
+        # the 5kW battery is the only buffer then
+        margin_w: '{{ 400 if is_state(''binary_sensor.deye_grid_present'', ''off'') else 150 }}'
         cur_a: '{{ states(''number.deye_6kw_battery_grid_charging_current'') | float(0)
           }}'
         g5: '{{ states(''sensor.deye_5kw_grid_power'') | float(0) }}'
@@ -58,8 +67,10 @@ automation:
         from_grid_port: '{{ [charge6 - pv6, 0] | max }}'
         target_w: '{{ [[cur_a * voltage + gain * step, from_grid_port + 1000, max_w]
           | min, 0] | max }}'
-        new_a: '{{ default_a if trigger.id == ''stop'' else (target_w / voltage) | round(0)
-          | int }}'
+        offgrid_discharge: '{{ is_state(''binary_sensor.deye_grid_present'', ''off'')
+          and b5 > 100 }}'
+        new_a: '{{ default_a if trigger.id == ''stop'' else 0 if offgrid_discharge
+          else (target_w / voltage) | round(0) | int }}'
     - if:
       - condition: template
         value_template: '{{ (new_a - cur_a) | abs >= 3 or (trigger.id == ''stop'' and
@@ -72,11 +83,12 @@ automation:
           value: '{{ new_a }}'
       - if:
         - condition: template
-          value_template: '{{ trigger.id == ''stop'' or (new_a - cur_a) | abs >= 10 }}'
+          value_template: '{{ trigger.id == ''stop'' or offgrid_discharge or (new_a - cur_a) | abs >= 10 }}'
         then:
         - action: script.energy_log
           data:
-            message: 'Day 6kW charge: 6kW grid charge {{ cur_a | int }} -> {{ new_a }} A
+            message: '{{ ''Day 6kW charge OFF-GRID GUARD (5kW discharging)'' if offgrid_discharge
+            else ''Day 6kW charge'' }}: 6kW grid charge {{ cur_a | int }} -> {{ new_a }} A
               (5kW batt {{ b5 | int }} W, grid {{ g5 | int }} W, 6kW charge {{ charge6
               | int }} W)'
     mode: single
