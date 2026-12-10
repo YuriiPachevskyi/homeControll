@@ -349,12 +349,16 @@ automation:
       - action: switch.turn_{{ s.peak_shaving_6kw }}
         target:
           entity_id: switch.deye_6kw_grid_peak_shaving
+      # Night grid charge / 6kW full charge / boiler night: the 5kW holds at
+      # least its current SOC, so the house and the 6kW grid port run from the
+      # grid, not from the 5kW battery (its BMS SOC drifts high: at a fake
+      # 100 % > target 85 it would discharge all night)
       - action: input_number.set_value
         target:
           entity_id: input_number.deye_5kw_min_soc
         data:
           value: '{{ [s[''5kw_soc''] | float(0), states(''sensor.deye_5kw_battery'') |
-            float(0) | round(0)] | max if full_charge_6kw or boiler_night else s[''5kw_soc'']
+            float(0) | round(0)] | max if full_charge_6kw or boiler_night or night_charge else s[''5kw_soc'']
             }}'
       - action: input_number.set_value
         target:
