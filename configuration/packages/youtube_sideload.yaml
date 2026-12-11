@@ -1,6 +1,6 @@
 # YouTube sideload: "Перепідписати" buttons on the YouTube dashboard.
 # A press SSHes into the MacBook (over Tailscale) with a key that may only run
-# ~/work/revanced/iphone/ha-trigger.sh, which queues the re-sign; the Mac reports
+# ~/work/youtube-family/ios-youtube/ha-trigger.sh (Mac), which queues the re-sign; the Mac reports
 # the outcome back as a persistent notification.
 shell_command:
   youtube_resign: >-
