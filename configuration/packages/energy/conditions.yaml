@@ -129,7 +129,7 @@ template:
           target: >-
             {{ 100 if is_state('input_select.selling_mode', 'Save + Night full charge') else 85 }}
 
-      # The 6kW joins the night grid charge (same target) in Save + Night
+      # The 6kW joins the night grid charge (always to 100 %) in Save + Night
       # normal / full charge, but never while Deye 6kW night standby is on (the
       # 6kW sleeps then, only the 5kW charges - as in Save + Night 5kW charge).
       # deye_night_standby wakes the 6kW for it and keeps it awake.

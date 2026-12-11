@@ -107,7 +107,7 @@ automation:
       since the firmware update). Save + Night normal/full charge is never reset by any automation;
       from 23:05 to 06:55 (binary_sensor.deye_night_grid_charge, grid present) the 5kW
       gets min SOC 85 (Normal, 5kW) / 100 (Full) with grid charging on (all 6 programs
-      Grid); in Normal / Full the 6kW too (binary_sensor.deye_6kw_night_grid_charge,
+      Grid); in Normal / Full the 6kW too, always to 100 % (binary_sensor.deye_6kw_night_grid_charge,
       not while Deye 6kW night standby is on), its charge power at least 1.5 kW; the grid import does not count as a cascade
       overload then and deye_night_standby keeps the 6kW awake all night. In winter (binary_sensor.summer_season
       off) in Save and Save + Night normal/full charge every run (except battery_changed) resets
@@ -221,8 +221,8 @@ automation:
     actions:
     - variables:
         current_state: '{{ states(''input_select.deye_system_state'') }}'
-        # Save + Night normal charge / Save + Night full charge: both Deyes
-        # charge from the grid at night to night_target
+        # Save + Night normal / full / 5kW charge: the 5kW charges from the
+        # grid at night to night_target, the 6kW (Normal / Full) to 100 %
         save_night: '{{ states(''input_select.selling_mode'') in [''Save + Night normal charge'',
           ''Save + Night full charge'', ''Save + Night 5kW charge''] }}'
         night_target: '{{ 100 if is_state(''input_select.selling_mode'', ''Save + Night full charge'')
@@ -304,7 +304,8 @@ automation:
         full_charge_6kw: '{{ is_state(''binary_sensor.deye_6kw_full_charge'', ''on'')
           and not is_state(''binary_sensor.deye_grid_present'', ''off'') }}'
         grid_charge_6kw: '{{ full_charge_6kw or priority_6kw or night_charge_6kw }}'
-        grid_soc_6kw: '{{ 100 if full_charge_6kw or priority_6kw else night_target }}'
+        # 6kW night grid charge always to 100 % (also in Night normal charge)
+        grid_soc_6kw: 100
         boiler_night: '{{ is_state(''binary_sensor.boiler_night_heating'', ''on'') }}'
         s: '{% set base = config.get(current_state, config[''Idle'']) %}{% set base
           = dict(base, **force_override) if force else base %}{% set base = dict(base,
