@@ -38,7 +38,36 @@
     return `${Math.floor(m / 1440)} дн тому`;
   };
 
+  const dur = (sec) => {
+    sec = Math.max(0, Math.round(sec));
+    return sec < 60 ? `${sec} с` : `${Math.floor(sec / 60)} хв ${String(sec % 60).padStart(2, "0")} с`;
+  };
+  const STEP_ICONS = { pending: "⚪", running: "🔄", ok: "✅", error: "❌", skip: "⏭️" };
+
+  // Steps of the running / last build: one line each, with how long it took (or runs so far)
+  const stepsHtml = (steps) =>
+    (steps || [])
+      .map((st) => {
+        const now = Date.now() / 1000;
+        const time = st.state === "running" ? dur(now - st.start) : st.start && st.end && st.state !== "skip" ? dur(st.end - st.start) : "";
+        const text = st.state === "pending" ? "очікує" : st.state === "skip" ? "пропущено" : "";
+        return `<div class="step ${st.state}">${STEP_ICONS[st.state] || "•"} ${esc(st.title)}${time ? ` · ${time}` : ""}${
+          st.info ? ` · ${esc(st.info)}` : text ? ` · ${text}` : ""}</div>`;
+      })
+      .join("");
+
   class AndroidUpdateCard extends HTMLElement {
+    connectedCallback() {
+      // tick the running step's clock while something builds
+      this._timer = setInterval(() => {
+        if (this._hass && APPS.some((a) => this._hass.states[`sensor.android_update_${a.slug}`]?.state === "building")) this._render();
+      }, 5000);
+    }
+
+    disconnectedCallback() {
+      clearInterval(this._timer);
+    }
+
     setConfig(config) {
       this._config = config;
       this._key = undefined;
@@ -67,6 +96,9 @@
         // short columns: versions only; for RVX the app versions go to a line under the row
         const upText = a.upstream_version ? `${a.upstream_version}${a.upstream.match(/\((\d{4})-(\d\d)-(\d\d)\)/) ? ` (${RegExp.$3}.${RegExp.$2})` : ""}` : a.upstream;
         const upstream = a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noreferrer">${esc(upText)}</a>` : esc(upText || "—");
+        // steps: while building, after a failure, or for a day after the last run
+        const recent = a.last_run && Date.now() - new Date(a.last_run) < 86400000;
+        const steps = s?.state === "building" || s?.state === "error" || recent ? stepsHtml(a.steps) : "";
         const detail = [String(a.ours || "").includes(": ") ? `патчі RVX · ${a.ours.split(": ")[1]}` : "", a.note ? `⚠️ ${a.note}` : ""]
           .filter(Boolean).join("<br>");
         return `
@@ -82,7 +114,8 @@
             <td>${upstream}</td>
             <td>${esc(label)}</td>
           </tr>
-          ${detail ? `<tr class="sub"><td class="pad" colspan="4">${esc(detail).replace(/&lt;br&gt;/g, "<br>")}</td></tr>` : ""}`;
+          ${detail ? `<tr class="sub"><td class="pad" colspan="4">${esc(detail).replace(/&lt;br&gt;/g, "<br>")}</td></tr>` : ""}
+          ${steps ? `<tr class="sub"><td class="pad steps" colspan="4">${steps}</td></tr>` : ""}`;
       }).join("");
       const errors = APPS.map((app) => states[`sensor.android_update_${app.slug}`])
         .filter((s) => s?.state === "error" && s.attributes.last_result)
@@ -108,6 +141,10 @@
                border-bottom: 1px solid var(--divider-color); }
           tr:not(.sub) + tr:not(.sub) td { border-top: 1px solid var(--divider-color); }
           tr.sub td.pad { padding-left: 56px; }
+          td.steps { padding-bottom: 8px; line-height: 20px; }
+          .step.running { color: var(--primary-text-color); font-weight: 500; }
+          .step.error { color: var(--error-color); }
+          .step.pending, .step.skip { opacity: 0.6; }
           tr.sub td { padding-top: 0; font-size: 12px; color: var(--secondary-text-color); white-space: normal; }
           td.name { font-weight: 500; padding-top: 0; padding-bottom: 0; }
           th:first-child { padding-left: 8px; }
