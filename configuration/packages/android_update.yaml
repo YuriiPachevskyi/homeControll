@@ -1,0 +1,48 @@
+# Android family apps: "Перезібрати" buttons + status on the YouTube dashboard (dashboard-media/youtube).
+# A press SSHes into the MacBook with the same forced-command key as youtube_sideload.yaml
+# (ios-youtube/ha-trigger.sh, via shell_command.youtube_resign): slug android-rvx | android-lampa queues the rebuild, which runs
+# ~/work/youtube-family/android-youtube/ha-update.sh (new RVX patches -> YouTube + YT Music, or new LAMPA release
+# -> build, publish to the update feeds on rpi5 and the Samba shares). The Mac pushes
+# sensor.android_update_rvx / sensor.android_update_lampa (state ok | update | building | error | unknown,
+# attributes ours, upstream, note, last_run, last_result) hourly and after every run, and reports the
+# outcome as a notification with id youtube_android_<app> (listed under the iPhone table).
+input_button:
+  android_update_rvx:
+    name: Перезібрати YouTube Android
+    icon: mdi:youtube
+  android_update_lampa:
+    name: Перезібрати Lampa Android
+    icon: mdi:movie-open-play
+
+automation:
+  - id: android_update_on_button
+    alias: "Android: перезібрати апку по кнопці"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_button.android_update_rvx
+          - input_button.android_update_lampa
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state.state not in ['unavailable'] }}"
+    actions:
+      - variables:
+          app: "{{ trigger.entity_id | replace('input_button.android_update_', '') }}"
+      # youtube_resign (youtube_sideload.yaml) just runs `ssh mac <slug>`: no own shell_command needed
+      - action: shell_command.youtube_resign
+        data:
+          slug: "android-{{ app }}"
+        response_variable: result
+        continue_on_error: true
+      - if:
+          - condition: template
+            value_template: "{{ result is not defined or result.returncode != 0 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: "youtube_android_{{ app }}"
+              title: "📦 Android"
+              message: >-
+                MacBook не відповідає (спить або не в мережі), збірку не запущено.
+                Відкрий його і натисни ще раз.
