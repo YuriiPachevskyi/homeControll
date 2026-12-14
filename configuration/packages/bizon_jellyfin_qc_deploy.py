@@ -71,6 +71,8 @@ n = s
 n = n.replace('"~(/|%2F)lp\\.yuriip4\\.duckdns"', '"~(/|%2F)(lp|jf)\\.yuriip4\\.duckdns"')
 n = re.sub(r"\(im\|js\|ha\|han\|jf\)", "(im|js|ha|han)", n)
 assert "(lp|jf)" in n, "callback map line for lp not found"
+if "lua_shared_dict jfqc" not in n:
+    n = "# Jellyfin Quick Connect codes requested by devices (jf host, listed on /qc)\nlua_shared_dict jfqc 1m;\n\n" + n
 
 
 def put(path, text):
@@ -90,7 +92,7 @@ if n != s:
         run("docker", "exec", "nginx", "cp", C + ".bak-" + STAMP, C)
         sys.exit("nginx -t failed, http.conf reverted: " + err)
     run("docker", "exec", "nginx", "nginx", "-s", "reload")
-    print("http.conf: jf callback -> 4183")
+    print("http.conf updated (jf callback -> 4183, jfqc dict)")
 
 # 3. UI script (QR encoder wrapped so it never touches window.define / module)
 lib = open(f"{HERE}/bizon_jellyfin_qc_qrcode.js").read()
