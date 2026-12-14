@@ -4,9 +4,11 @@
 # switch.boiler_night_mode, off = Sun, on = Night):
 #  - Sun: the power load cascade heats it from PV surplus only.
 #  - Night: the same in the day, and in the night charge window
-#    (binary_sensor.night_charge_window, 23:05-06:55) the 0.8 kW TEN heats
-#    from the grid; from 05:00, if the boiler still draws power (its
-#    thermostat has not opened), the 1.2 kW TEN joins (2.0 kW). It starts at
+#    (binary_sensor.night_charge_window, 23:05-06:55) both TENs (0.8 + 1.2 =
+#    2.0 kW) heat from the grid at once (until 2026-12-14: 0.8 kW, 1.2 kW
+#    joined at 05:00). Full power from the start finishes the boiler early,
+#    so the rest of the night is left for the 6kW battery charge (its
+#    firmware caps charge + its load at ~1 kW, ~0 while a TEN is on). It starts at
 #    23:05, not just before the morning: the tank loses only
 #    ~0.05 kWh/h, and a morning grid outage would leave the water cold.
 #    Meanwhile deye_state_controller holds both batteries at
@@ -22,7 +24,7 @@
 #    5kW for it (binary_sensor.boiler_night_needs_5kw, even a manual standby).
 #    When the thermostat opens (relay on, 0 W for 5 min) the boiler is done for
 #    the night (input_datetime.boiler_night_heated, binary_sensor.boiler_night_done):
-#    TENs off, no 05:00 boost, and the 5kW may go back to standby.
+#    TENs off, and the 5kW may go back to standby.
 # Notifications: "Бойлер нагрівся" + 17:00 Eco reminder (boiler_notifications).
 automation:
   - id: '1731862602452'
@@ -69,9 +71,9 @@ automation:
     alias: Boiler night heating
     description: >-
       Boiler mode Night: while binary_sensor.boiler_night_heating is on (night
-      charge window, grid present) the 0.8 kW TEN heats from the grid; from
-      05:00 the 1.2 kW TEN joins if the boiler still draws power. Both off when
-      it ends. Re-checked every 10 min (not while overloaded) and after HA start.
+      charge window, grid present) both TENs (2.0 kW) heat from the grid from
+      the start, so the boiler is done early and the 6kW can charge after it.
+      Both off when it ends. Re-checked every 10 min (not while overloaded) and after HA start.
       With the 5kW night standby: TEN on only while the 6kW is on the grid
       (6kW grid voltage > 180 V, 5kW Capacity/Normal); thermostat open for 5 min
       = done for the night (TENs off, the 5kW may go back to standby).
@@ -89,9 +91,6 @@ automation:
         id: stop
       - trigger: time_pattern
         minutes: "/10"
-        id: keep
-      - trigger: time
-        at: "05:00:00"
         id: keep
       # After "Update switches state on startup" has turned them off
       - trigger: homeassistant
@@ -213,26 +212,19 @@ automation:
                         Boiler night: waiting for the 6kW grid (5kW {{ states('select.deye_5kw_battery_operation_mode') }},
                         6kW grid {{ states('sensor.deye_6kw_grid_l1_voltage') | int(0) }} V)
                   - stop: 6kW off-grid
-              - variables:
-                  # Stays on once on; before 05:00 only the 0.8 kW TEN
-                  boost: >-
-                    {{ '05:00' <= now().strftime('%H:%M') < '12:00'
-                       and (is_state('switch.1561_boiler_ten_1_2_kwh', 'on')
-                            or states('sensor.boiler_ten_power_estimate') | float(0) > 0) }}
-                  changed: >-
-                    {{ is_state('switch.1560_boiler_ten_0_8_kwh', 'off')
-                       or is_state('switch.1561_boiler_ten_1_2_kwh', 'on' if not boost else 'off') }}
+              # Full power at once (0.8 + 1.2 kW); nothing to do if both are on
               - condition: template
-                value_template: "{{ changed }}"
+                value_template: >-
+                  {{ is_state('switch.1560_boiler_ten_0_8_kwh', 'off')
+                     or is_state('switch.1561_boiler_ten_1_2_kwh', 'off') }}
               - action: switch.turn_on
                 target:
-                  entity_id: switch.1560_boiler_ten_0_8_kwh
-              - action: switch.turn_{{ 'on' if boost else 'off' }}
-                target:
-                  entity_id: switch.1561_boiler_ten_1_2_kwh
+                  entity_id:
+                    - switch.1560_boiler_ten_0_8_kwh
+                    - switch.1561_boiler_ten_1_2_kwh
               - action: script.energy_log
                 data:
-                  message: 'Boiler night: {{ ''2.0kW (still heating at 05:00)'' if boost else ''0.8kW'' }} ON (grid)'
+                  message: 'Boiler night: 2.0kW ON (grid)'
           - conditions:
               - condition: trigger
                 id: stop
