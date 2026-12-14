@@ -4,7 +4,8 @@
 // red expired or failed; the status text is its tooltip) and is the re-sign button
 // (input_button.youtube_resign_<slug>). Under the table: the re-sign progress notes
 // (sensor.youtube_resign_progress, see packages/youtube_sideload.yaml); a ✅ result is
-// hidden 2 min after it arrived, anything else after a day.
+// hidden 2 min after it arrived, anything else after a day. Failure reasons (attribute
+// "error" per phone, "problem" on sensor.youtube_sideload_last_run) are shown in red.
 // Source: ~/work/revanced/iphone/ha/youtube-sideload-card.js on the Mac.
 //
 //   type: custom:youtube-sideload-card
@@ -87,7 +88,7 @@
             <tr>
               <td class="name">
                 <ha-icon-button data-slug="${esc(slug)}" style="color: ${statusColor(s?.state, a.expires)}"
-                  label="${esc(LABELS[s?.state] || "❔ Немає даних")} · натисни, щоб перепідписати">
+                  label="${esc(LABELS[s?.state] || "❔ Немає даних")}${s?.state === "error" && a.error ? `: ${esc(a.error)}` : ""} · натисни, щоб перепідписати">
                   <ha-icon icon="${esc(a.icon || "mdi:cellphone")}"></ha-icon>
                 </ha-icon-button>
                 ${esc((a.friendly_name || slug).replace(/^iPhone \((.*)\)$/, "$1"))}
@@ -109,6 +110,19 @@
           return `<div><b>${esc(who)}</b>: ${esc(n.message)} <small>(${ago(n.at)})</small></div>`;
         })
         .join("");
+      // Why the last renewal failed (attribute "error" per phone) and anything that will
+      // break the next one ("problem" on the last-run sensor), in red under the table
+      const problem = states["sensor.youtube_sideload_last_run"]?.attributes.problem;
+      const errors = [
+        ...(problem ? [`<div>❗ ${esc(problem)}</div>`] : []),
+        ...this._config.phones
+          .map((slug) => states[`sensor.youtube_sideload_${slug}`])
+          .filter((s) => s?.state === "error" && s.attributes.error && s.attributes.error !== problem)
+          .map((s) => {
+            const who = (s.attributes.friendly_name || "").replace(/^iPhone \((.*)\)$/, "$1");
+            return `<div><b>${esc(who)}</b>: ❗ ${esc(s.attributes.error)}</div>`;
+          }),
+      ].join("");
       const lastRun = states["sensor.youtube_sideload_last_run"]?.state;
       const lastRunText = lastRun && !["unknown", "unavailable"].includes(lastRun) ? ago(lastRun) : "немає даних";
       this.shadowRoot.innerHTML = `
@@ -124,6 +138,7 @@
           td.name { padding-top: 0; padding-bottom: 0; }
           td.name ha-icon-button { vertical-align: middle; margin-right: 2px; }
           .notes { padding: 8px 16px 0; line-height: 20px; }
+          .errors { padding: 8px 16px 0; line-height: 20px; color: var(--error-color); white-space: normal; }
           .note { padding: 8px 16px 12px; font-size: 12px; color: var(--secondary-text-color); line-height: 18px; }
         </style>
         <ha-card>
@@ -133,6 +148,7 @@
               <tbody>${rows}</tbody>
             </table>
           </div>
+          ${errors ? `<div class="errors">${errors}</div>` : ""}
           ${notes ? `<div class="notes">${notes}</div>` : ""}
           <div class="note">
             Останній запуск скрипта: ${lastRunText} · оновлення підпису за 2 дні до кінця<br>
