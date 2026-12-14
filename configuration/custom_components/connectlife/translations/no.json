@@ -60,7 +60,7 @@
         "description": "Skriv inn ConnectLife-p\u00e5loggingsinformasjonen din p\u00e5 nytt."
       },
       "reauth_oauth": {
-        "description": "ConnectLife-p\u00e5loggingen din har utl\u00f8pt. Logg inn p\u00e5 nytt p\u00e5 ConnectLife-nettstedet, der du ogs\u00e5 kan godta oppdaterte vilk\u00e5r.",
+        "description": "ConnectLife-p\u00e5loggingen din har utl\u00f8pt. Logg inn p\u00e5 nytt p\u00e5 ConnectLife-nettstedet, der du ogs\u00e5 kan godta oppdaterte vilk\u00e5r. Hvis p\u00e5logging p\u00e5 nettstedet ikke fungerer, lukk dette og bruk **\u22ee \u2192 Rekonfigurer \u2192 Skriv inn brukernavn og passord** p\u00e5 ConnectLife-oppf\u00f8ringen i stedet.",
         "title": "Logg inn p\u00e5 nytt"
       },
       "reconfigure": {
@@ -493,6 +493,81 @@
       },
       "anti_legionella_s": {
         "name": "Sterilisering"
+      },
+      "asko_washer_error_e0": {
+        "name": "E0 uriktige innstillinger"
+      },
+      "asko_washer_error_e1": {
+        "name": "E1 feil med temperatursensoren"
+      },
+      "asko_washer_error_e10": {
+        "name": "E10 feil med vannstandssensor"
+      },
+      "asko_washer_error_e10_1": {
+        "name": "E10.1 feil med vannstandssensor"
+      },
+      "asko_washer_error_e11": {
+        "name": "E11 oversv\u00f8mmelse"
+      },
+      "asko_washer_error_e12": {
+        "name": "E12 motorfeil"
+      },
+      "asko_washer_error_e13": {
+        "name": "E13 ujevnt fordelt t\u00f8y"
+      },
+      "asko_washer_error_e2": {
+        "name": "E2 feil p\u00e5 grunn av l\u00e5st d\u00f8r"
+      },
+      "asko_washer_error_e22": {
+        "name": "E22 d\u00f8ren kan ikke l\u00e5ses"
+      },
+      "asko_washer_error_e22_1": {
+        "name": "E22.1 d\u00f8ren kan ikke l\u00e5ses"
+      },
+      "asko_washer_error_e23": {
+        "name": "E23 d\u00f8ren kan ikke l\u00e5ses opp"
+      },
+      "asko_washer_error_e23_1": {
+        "name": "E23.1 d\u00f8ren kan ikke l\u00e5ses opp"
+      },
+      "asko_washer_error_e24": {
+        "name": "E24 feil p\u00e5 d\u00f8rl\u00e5s"
+      },
+      "asko_washer_error_e26": {
+        "name": "E26 overskredet l\u00e5sestr\u00f8m"
+      },
+      "asko_washer_error_e3": {
+        "name": "E3 vannp\u00e5fyllingsfeil"
+      },
+      "asko_washer_error_e36": {
+        "name": "E36 kommunikasjonsfeil mellom betjeningspanel og PMCU"
+      },
+      "asko_washer_error_e37": {
+        "name": "E37 inkompatibel programvare i betjeningspanel og PMCU"
+      },
+      "asko_washer_error_e40": {
+        "name": "E40 forsyningsspenning utenfor omr\u00e5de"
+      },
+      "asko_washer_error_e48": {
+        "name": "E48 feil p\u00e5 nettverkstilkobling"
+      },
+      "asko_washer_error_e6": {
+        "name": "E6 vannoppvarmingsfeil"
+      },
+      "asko_washer_error_e7": {
+        "name": "E7 vannt\u00f8mmingsfeil"
+      },
+      "asko_washer_error_e7_1": {
+        "name": "E7.1 alarm om vannt\u00f8mmingssystem"
+      },
+      "asko_washer_error_e7_2": {
+        "name": "E7.2 for mye vaskemiddel"
+      },
+      "asko_washer_error_e9": {
+        "name": "E9 vannlekkasje oppdaget"
+      },
+      "asko_washer_error_e9_1": {
+        "name": "E9.1 vannlekkasje oppdaget"
       },
       "auto_boost": {
         "name": "Automatisk boost"
@@ -1121,9 +1196,6 @@
       "grill_plate_status": {
         "name": "Status for grillplate"
       },
-      "hard_pairing_status": {
-        "name": "Status for hard paring"
-      },
       "hardpairingstatus": {
         "name": "Status for hard paring"
       },
@@ -1145,14 +1217,14 @@
       "ice_make_room_alarm": {
         "name": "Alarm for isproduksjonsrom"
       },
+      "ice_making_b_switch_status": {
+        "name": "Bryterstatus for isproduksjon B"
+      },
       "ice_making_machine_failure": {
         "name": "Feil p\u00e5 ismaskin"
       },
       "ice_making_normal_status": {
         "name": "Normalstatus for isproduksjon"
-      },
-      "ice_making_state": {
-        "name": "Tilstand for isproduksjon"
       },
       "ice_making_stop_status": {
         "name": "Stoppstatus for isproduksjon"
@@ -1268,6 +1340,9 @@
       "preheat": {
         "name": "Forvarming"
       },
+      "programoptionanticrease": {
+        "name": "Anti-kr\u00f8ll"
+      },
       "quiet_mode_status": {
         "name": "Status for stillemodus"
       },
@@ -1360,9 +1435,6 @@
       },
       "selected_program_anticrease_status": {
         "name": "Anti-kr\u00f8ll"
-      },
-      "selected_program_auto_door_open_function": {
-        "name": "Valgt program \u2013 automatisk d\u00f8r\u00e5pning"
       },
       "selected_program_disinfection": {
         "name": "Desinfeksjon"
@@ -2078,6 +2150,8 @@
               "low": "Lav",
               "mid_high": "Middels h\u00f8y",
               "mid_low": "Middels lav",
+              "position_1": "Posisjon 1",
+              "position_2": "Posisjon 2",
               "swing": "Sving",
               "top": "\u00d8verst"
             }
@@ -2133,26 +2207,17 @@
       "charcoal_filter_surplus_time": {
         "name": "Kullfiltertid"
       },
+      "delay_start_set_time": {
+        "name": "Innstilt tid for utsatt start"
+      },
       "delayendtime": {
         "name": "Utsatt sluttid"
       },
       "delayendtime_hour": {
         "name": "Utsatt sluttid (time)"
       },
-      "freeze_max_temperature": {
-        "name": "Maks frysertemperatur"
-      },
-      "freeze_min_temperature": {
-        "name": "Min frysertemperatur"
-      },
       "freeze_temperature": {
         "name": "Frysertemperatur"
-      },
-      "gratin_from_below_functionset_time_in_seconds": {
-        "name": "Innstilt tid for gratinering nedenfra"
-      },
-      "gratin_function_set_time_in_seconds": {
-        "name": "Innstilt tid for gratineringsfunksjon"
       },
       "greasefiltersetlifetimeinhours": {
         "name": "Fettfilterlevetid"
@@ -2172,12 +2237,6 @@
       "programtimesstartdelayhours": {
         "name": "Utsatt start"
       },
-      "refrigerator_max_temperature": {
-        "name": "Maks kj\u00f8leskapstemperatur"
-      },
-      "refrigerator_min_temperature": {
-        "name": "Min kj\u00f8leskapstemperatur"
-      },
       "refrigerator_temperature": {
         "name": "Kj\u00f8leskapstemperatur"
       },
@@ -2193,12 +2252,6 @@
       "ts_c1_water": {
         "name": "Settpunkt turtemperatur"
       },
-      "variation_max_temperature": {
-        "name": "Maks variasjonstemperatur"
-      },
-      "variation_min_temperature": {
-        "name": "Min variasjonstemperatur"
-      },
       "variation_temperature": {
         "name": "Variasjonstemperatur"
       },
@@ -2213,25 +2266,6 @@
       }
     },
     "select": {
-      "actions": {
-        "name": "Handlinger",
-        "state": {
-          "add_duration": "Legg til varighet",
-          "add_gratin": "Legg til gratinering",
-          "cancel": "Avbryt",
-          "direct_steam": "Direkte damp",
-          "none": "Ingen",
-          "pause": "Pause",
-          "production_test": "Produksjonstest",
-          "program_continue": "Fortsett program",
-          "reset_programs_to_default": "Tilbakestill programmer til standard",
-          "start": "Start",
-          "steam_shot": "Dampskudd",
-          "steamer_water_tank_door_open": "\u00c5pne luke til dampvanntank",
-          "stop": "Stopp",
-          "stop_finish": "Stopp og avslutt"
-        }
-      },
       "ads_dirtiness_setting_status": {
         "name": "Smussgrad",
         "state": {
@@ -2421,6 +2455,7 @@
           "none": "Ingen",
           "off": "Av",
           "pre-ironing": "Forstryking",
+          "ready_to_wear": "Klar til bruk",
           "wardrobe": "Garderobe"
         }
       },
@@ -2584,6 +2619,7 @@
           "duvet": "Dyne",
           "eco": "Eco",
           "eco_40_60": "Eco 40 60",
+          "full_load": "Full kapasitet",
           "full_load_49": "Full kapasitet 49",
           "full_load_59": "Full kapasitet 59",
           "hand_wash": "H\u00e5ndvask",
@@ -2619,15 +2655,19 @@
           "activewear": "Aktivkl\u00e6r",
           "airtech": "AirTech",
           "allergy_safe": "Allergi",
+          "anti_allergy_cotton": "Allergi bomull",
+          "anti_allergy_synthetic": "Allergi syntetisk",
           "auto": "Auto",
           "baby_care": "Baby",
           "bedding": "Senget\u00f8y",
           "bleaching": "Bleking",
           "clean": "Rens",
           "color": "Farge",
+          "cotton": "Bomull",
           "crystal_glass": "Krystallglass",
           "curtains": "Gardiner",
           "dark_clothes": "M\u00f8rke kl\u00e6r",
+          "delicates": "Finvask",
           "down_feathers": "Dun",
           "draining": "T\u00f8mmer vann",
           "drum_clean": "Trommelrens",
@@ -2638,6 +2678,7 @@
           "fabric_care": "Tekstilpleie",
           "glass": "Glass",
           "hygiene": "Hygiene",
+          "impregnation": "Impregnering",
           "intensive": "Intensiv",
           "intensive_59_32": "Intensiv 59'/32'",
           "jeans": "Jeans",
@@ -2652,6 +2693,7 @@
           "normal_wash": "Normalvask",
           "odor_control": "Luktkontroll",
           "one_hour": "\u00c9n time",
+          "outerwear": "Yttert\u00f8y",
           "pet_hair_removal": "Fjerning av kj\u00e6ledyrh\u00e5r",
           "pets": "Kj\u00e6ledyr",
           "pillow": "Pute",
@@ -2659,6 +2701,7 @@
           "plush_toys": "Kosedyr",
           "power_39": "Power 39",
           "preheated": "Forvarmet",
+          "quick_intensive": "Hurtig intensiv",
           "quick_pro": "Hurtig pro",
           "rinse_and_hold": "Skyll og hold",
           "rinsing_softening": "Skylling og myking",
@@ -2667,8 +2710,10 @@
           "shoes": "Sko",
           "speed_14": "Hurtig 14",
           "speed_20": "Hurtig 20'",
+          "spinning": "Sentrifugering",
           "spinning_draining": "Sentrifugering og t\u00f8mming",
           "sportswear": "Sport",
+          "stain_program": "Flekkfjerningsprogram",
           "steam_refresh": "Damputlufting",
           "swimwear": "Badet\u00f8y",
           "tights_stockings": "Str\u00f8mpebukser",
@@ -2696,7 +2741,6 @@
           "intensive": "Intensiv",
           "night": "Natt",
           "normal": "Normal",
-          "not_available": "Ikke tilgjengelig",
           "speed": "Hastighet",
           "uv": "UV"
         }
@@ -3036,7 +3080,6 @@
           "2_h_30_min": "02:30",
           "30_min": "00:30",
           "45_min": "00:45",
-          "not_available": "Ikke tilgjengelig",
           "not_set": "Ikke satt"
         }
       },
@@ -3116,9 +3159,6 @@
       }
     },
     "sensor": {
-      "actions": {
-        "name": "Handlinger"
-      },
       "activemodelightbrightness": {
         "name": "Lysstyrke i aktiv modus"
       },
@@ -3127,6 +3167,13 @@
       },
       "activemodemotorlevel": {
         "name": "Motorniv\u00e5 i aktiv modus"
+      },
+      "actualoperatingstate": {
+        "name": "Driftstilstand",
+        "state": {
+          "idle": "Inaktiv",
+          "running": "I drift"
+        }
       },
       "adapttech_setting": {
         "name": "Innstilling for tilpasset teknologi"
@@ -3593,6 +3640,7 @@
           "program_selected": "Program valgt",
           "rinsing": "Skylling",
           "running": "Kj\u00f8rer",
+          "softening": "T\u00f8ymykning",
           "spinning": "Sentrifuget\u00f8rk",
           "ventilating": "Ventilerer",
           "wash": "Vask",
@@ -3615,7 +3663,17 @@
         "name": "Vaskeprogramfase 2"
       },
       "current_washing_program_phase_status": {
-        "name": "Status for vaskeprogramfase"
+        "name": "Status for vaskeprogramfase",
+        "state": {
+          "anti_crease": "Antikr\u00f8ll",
+          "cooling_down": "Avkj\u00f8ling",
+          "delay": "Utsatt start",
+          "final_spin": "Sluttsentrifugering",
+          "idle": "Inaktiv",
+          "rinsing": "Skylling",
+          "spinning": "Sentrifugering",
+          "wash": "Vask"
+        }
       },
       "current_water_level": {
         "name": "N\u00e5v\u00e6rende vanniv\u00e5"
@@ -3661,6 +3719,9 @@
       },
       "custard_room": {
         "name": "Vaniljerom"
+      },
+      "cycles_until_next_cleaning": {
+        "name": "Sykluser til neste rengj\u00f8ring"
       },
       "d1_program_id": {
         "name": "Program-ID D1"
@@ -3749,9 +3810,6 @@
       },
       "delay_start_remaining_time_in_minutes": {
         "name": "Gjenst\u00e5ende tid for utsatt start"
-      },
-      "delay_start_set_time": {
-        "name": "Innstilt tid for utsatt start"
       },
       "delay_time_hour_min": {
         "name": "Forsinkelsestid (time/min)"
@@ -4081,7 +4139,12 @@
         "name": "T\u00f8rkemodusflagg"
       },
       "drymodel": {
-        "name": "T\u00f8rkemodell"
+        "name": "T\u00f8rkemodell",
+        "state": {
+          "dry": "T\u00f8rk",
+          "wash": "Vask",
+          "wash_and_dry": "Vask og t\u00f8rk"
+        }
       },
       "dryopen_defaultspinspeed": {
         "name": "Standard sentrifugehastighet ved t\u00f8rr\u00e5pning",
@@ -4121,9 +4184,6 @@
       },
       "emptywatertank": {
         "name": "T\u00f8m vanntank"
-      },
-      "energy": {
-        "name": "Energi"
       },
       "energy_consumption_in_running_program": {
         "name": "Energiforbruk i kj\u00f8rende program"
@@ -4452,6 +4512,9 @@
       "error_read_out_3_status": {
         "name": "Feillesing 3 \u2013 status"
       },
+      "etwi": {
+        "name": "Sekund\u00e6r temperatur"
+      },
       "extra_soft": {
         "name": "Ekstra mykt"
       },
@@ -4734,6 +4797,12 @@
       },
       "global_timer_remaining_time_in_minutes": {
         "name": "Gjenst\u00e5ende tid for hovedtidsur"
+      },
+      "gratin_from_below_functionset_time_in_seconds": {
+        "name": "Innstilt tid for gratinering nedenfra"
+      },
+      "gratin_function_set_time_in_seconds": {
+        "name": "Innstilt tid for gratineringsfunksjon"
       },
       "gratin_total_allowed_time_in_minutes": {
         "name": "Total tillatt gratineringstid"
@@ -5254,6 +5323,12 @@
       "oven_temperature": {
         "name": "Ovnstemperatur"
       },
+      "oven_temperature_unit": {
+        "name": "Ovnstemperaturenhet",
+        "state": {
+          "celsius": "Celsius"
+        }
+      },
       "oven_usage_value_alarm_limit": {
         "name": "Alarmgrense for ovnsbruk"
       },
@@ -5346,6 +5421,9 @@
       },
       "program_end_to_shutdown_time_in_minutes": {
         "name": "Tid fra programslutt til avslag"
+      },
+      "program_energy_estimate": {
+        "name": "Estimert energi for programmet"
       },
       "program_settingsdefault": {
         "name": "Standard programinnstillinger"
@@ -8356,7 +8434,7 @@
         "name": "Maks sentrifugehastighet for vaskemaskin"
       },
       "washing_program_kg": {
-        "name": "Vaskeprogramvekt"
+        "name": "Maks last for programmet"
       },
       "washingtime": {
         "name": "Vasketid"
@@ -8545,6 +8623,9 @@
       "water_tank_level": {
         "name": "Vanntankniv\u00e5"
       },
+      "water_tank_level_status": {
+        "name": "Status for vanntankniv\u00e5"
+      },
       "waterlevel": {
         "name": "Vanniv\u00e5"
       },
@@ -8721,9 +8802,6 @@
       "autodose": {
         "name": "Autodosering"
       },
-      "automatic_ice_making": {
-        "name": "Automatisk isproduksjon"
-      },
       "autotubclean": {
         "name": "Automatisk trommelrens"
       },
@@ -8769,6 +8847,9 @@
       "controldid19": {
         "name": "Stillemodus"
       },
+      "controldid29": {
+        "name": "Varmtvannsboost"
+      },
       "crisp_function_status": {
         "name": "Status for spr\u00f8-funksjon"
       },
@@ -8811,6 +8892,9 @@
       "fota_cmd": {
         "name": "Fastvareoppdatering"
       },
+      "gentle": {
+        "name": "Sk\u00e5nsom"
+      },
       "greasefilterstatus": {
         "name": "Fettfiltertimer"
       },
@@ -8828,9 +8912,6 @@
       },
       "holiday_mode": {
         "name": "Feriemodus"
-      },
-      "ice_making_b_switch_status": {
-        "name": "Bryterstatus for isproduksjon B"
       },
       "ice_making_state": {
         "name": "Tilstand for isproduksjon"
@@ -8874,9 +8955,6 @@
       "prewash": {
         "name": "Forvask"
       },
-      "programoptionanticrease": {
-        "name": "Anti-kr\u00f8ll"
-      },
       "proximitysensorsetavalibility": {
         "name": "N\u00e6rhetssensor tilgjengelig"
       },
@@ -8887,10 +8965,13 @@
         "name": "Sabbatsmodus"
       },
       "save_mode": {
-        "name": "Sparemodus"
+        "name": "Eco-modus"
       },
       "selected_program_anticrease_status": {
         "name": "Anti-kr\u00f8ll"
+      },
+      "selected_program_auto_door_open_function": {
+        "name": "Automatisk d\u00f8r\u00e5pning"
       },
       "selected_program_entry_steam_status": {
         "name": "Inngangsdamp"
@@ -8911,10 +8992,7 @@
         "name": "\u00d8ktparing"
       },
       "sf_mode": {
-        "name": "SF-modus"
-      },
-      "sf_sr_mutex_mode": {
-        "name": "SF/SR-mutex-modus"
+        "name": "Super freeze"
       },
       "showmeasuredtemperature": {
         "name": "Vis m\u00e5lt temperatur"
@@ -8932,7 +9010,7 @@
         "name": "Lyd"
       },
       "sr_mode": {
-        "name": "SR-modus"
+        "name": "Super cool"
       },
       "standby_mode_status": {
         "name": "Hvilemodus"
@@ -9043,6 +9121,9 @@
     "command_rejected": {
       "message": "Enheten godtar ikke denne kommandoen i n\u00e5v\u00e6rende tilstand"
     },
+    "device_not_available": {
+      "message": "{device} er ikke tilgjengelig"
+    },
     "terms_not_accepted": {
       "message": "Oppdaterte vilk\u00e5r for ConnectLife m\u00e5 godtas i ConnectLife-appen"
     }
@@ -9151,9 +9232,13 @@
       },
       "init": {
         "data": {
-          "device": "Velg enhet"
+          "device": "Velg enhet",
+          "push": "Push-oppdateringer"
         },
-        "description": "Konfigurer en enhet."
+        "data_description": {
+          "push": "F\u00e5 endringer fra ConnectLife i l\u00f8pet av sekunder, i stedet for \u00e5 sp\u00f8rre hvert minutt. Mens tilkoblingen er oppe, sp\u00f8r integrasjonen ogs\u00e5 hvert 15. minutt. Sl\u00e5 av hvis oppdateringer slutter \u00e5 komme eller du ser tilkoblingsproblemer; integrasjonen sp\u00f8r da hvert minutt."
+        },
+        "description": "Konfigurer push-oppdateringer, eller velg en enhet \u00e5 konfigurere."
       }
     }
   },

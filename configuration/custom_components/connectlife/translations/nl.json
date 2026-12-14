@@ -60,7 +60,7 @@
         "description": "Voer je ConnectLife inloggegevens opnieuw in."
       },
       "reauth_oauth": {
-        "description": "Je ConnectLife-sessie is verlopen. Log opnieuw in op de ConnectLife-website, waar je ook de bijgewerkte algemene voorwaarden kunt accepteren.",
+        "description": "Je ConnectLife-sessie is verlopen. Log opnieuw in op de ConnectLife-website, waar je ook de bijgewerkte algemene voorwaarden kunt accepteren. Als inloggen op de website niet werkt, sluit dit dan en gebruik **\u22ee \u2192 Herconfigureer \u2192 Gebruikersnaam en wachtwoord invoeren** bij de ConnectLife-vermelding.",
         "title": "Opnieuw inloggen"
       },
       "reconfigure": {
@@ -493,6 +493,81 @@
       },
       "anti_legionella_s": {
         "name": "Sterilisatie"
+      },
+      "asko_washer_error_e0": {
+        "name": "E0 onjuiste instellingen"
+      },
+      "asko_washer_error_e1": {
+        "name": "E1 storing temperatuursensor"
+      },
+      "asko_washer_error_e10": {
+        "name": "E10 storing waterniveausensor"
+      },
+      "asko_washer_error_e10_1": {
+        "name": "E10.1 storing waterniveausensor"
+      },
+      "asko_washer_error_e11": {
+        "name": "E11 overloop"
+      },
+      "asko_washer_error_e12": {
+        "name": "E12 motorstoring"
+      },
+      "asko_washer_error_e13": {
+        "name": "E13 onbalans"
+      },
+      "asko_washer_error_e2": {
+        "name": "E2 deurstoring"
+      },
+      "asko_washer_error_e22": {
+        "name": "E22 deur kan niet worden vergrendeld"
+      },
+      "asko_washer_error_e22_1": {
+        "name": "E22.1 deur kan niet worden vergrendeld"
+      },
+      "asko_washer_error_e23": {
+        "name": "E23 deur kan niet worden ontgrendeld"
+      },
+      "asko_washer_error_e23_1": {
+        "name": "E23.1 deur kan niet worden ontgrendeld"
+      },
+      "asko_washer_error_e24": {
+        "name": "E24 storing deurvergrendeling"
+      },
+      "asko_washer_error_e26": {
+        "name": "E26 stroom deurvergrendeling overschreden"
+      },
+      "asko_washer_error_e3": {
+        "name": "E3 storing bij watertoevoer"
+      },
+      "asko_washer_error_e36": {
+        "name": "E36 communicatiestoring tussen bedieningspaneel en PMCU"
+      },
+      "asko_washer_error_e37": {
+        "name": "E37 incompatibele software van bedieningspaneel en PMCU"
+      },
+      "asko_washer_error_e40": {
+        "name": "E40 voedingsspanning buiten bereik"
+      },
+      "asko_washer_error_e48": {
+        "name": "E48 storing netwerkverbinding"
+      },
+      "asko_washer_error_e6": {
+        "name": "E6 storing bij waterverwarming"
+      },
+      "asko_washer_error_e7": {
+        "name": "E7 afvoerstoring"
+      },
+      "asko_washer_error_e7_1": {
+        "name": "E7.1 verminderde afvoer"
+      },
+      "asko_washer_error_e7_2": {
+        "name": "E7.2 te veel wasmiddel"
+      },
+      "asko_washer_error_e9": {
+        "name": "E9 waterlek gedetecteerd"
+      },
+      "asko_washer_error_e9_1": {
+        "name": "E9.1 waterlek gedetecteerd"
       },
       "auto_boost": {
         "name": "Automatische boost"
@@ -1121,9 +1196,6 @@
       "grill_plate_status": {
         "name": "Grillplaatstatus"
       },
-      "hard_pairing_status": {
-        "name": "Harde koppelingsstatus"
-      },
       "hardpairingstatus": {
         "name": "Harde koppeling status"
       },
@@ -1145,14 +1217,14 @@
       "ice_make_room_alarm": {
         "name": "IJsmachineruimte alarm"
       },
+      "ice_making_b_switch_status": {
+        "name": "IJsmaker B schakelaar status"
+      },
       "ice_making_machine_failure": {
         "name": "IJsmachine storing"
       },
       "ice_making_normal_status": {
         "name": "Normale ijsproductiestatus"
-      },
-      "ice_making_state": {
-        "name": "IJsproductiestatus"
       },
       "ice_making_stop_status": {
         "name": "IJsproductie gestopt"
@@ -1268,6 +1340,9 @@
       "preheat": {
         "name": "Voorverwarmen"
       },
+      "programoptionanticrease": {
+        "name": "Anti-kreuk"
+      },
       "quiet_mode_status": {
         "name": "Stille modus status"
       },
@@ -1360,9 +1435,6 @@
       },
       "selected_program_anticrease_status": {
         "name": "Anti-kreuk"
-      },
-      "selected_program_auto_door_open_function": {
-        "name": "Geselecteerd programma automatische deuropening"
       },
       "selected_program_disinfection": {
         "name": "Desinfectie"
@@ -2078,6 +2150,8 @@
               "low": "Laag",
               "mid_high": "Midden-hoog",
               "mid_low": "Midden-laag",
+              "position_1": "Positie 1",
+              "position_2": "Positie 2",
               "swing": "Zwaaien",
               "top": "Boven"
             }
@@ -2133,26 +2207,17 @@
       "charcoal_filter_surplus_time": {
         "name": "Koolstoffiltertijd"
       },
+      "delay_start_set_time": {
+        "name": "Ingestelde tijd uitgestelde start"
+      },
       "delayendtime": {
         "name": "Eindtijd uitgesteld einde"
       },
       "delayendtime_hour": {
         "name": "Einduitstel uur"
       },
-      "freeze_max_temperature": {
-        "name": "Vriezer max temperatuur"
-      },
-      "freeze_min_temperature": {
-        "name": "Vriezer min temperatuur"
-      },
       "freeze_temperature": {
         "name": "Vriezer temperatuur"
-      },
-      "gratin_from_below_functionset_time_in_seconds": {
-        "name": "Gratin van onderaf insteltijd"
-      },
-      "gratin_function_set_time_in_seconds": {
-        "name": "Gratin-instellingstijd"
       },
       "greasefiltersetlifetimeinhours": {
         "name": "Vetfilter levensduur"
@@ -2172,12 +2237,6 @@
       "programtimesstartdelayhours": {
         "name": "Startuitstel"
       },
-      "refrigerator_max_temperature": {
-        "name": "Koelkast max temperatuur"
-      },
-      "refrigerator_min_temperature": {
-        "name": "Koelkast min temperatuur"
-      },
       "refrigerator_temperature": {
         "name": "Koelkast temperatuur"
       },
@@ -2193,12 +2252,6 @@
       "ts_c1_water": {
         "name": "Aanvoertemperatuur-setpoint"
       },
-      "variation_max_temperature": {
-        "name": "Variatie max temperatuur"
-      },
-      "variation_min_temperature": {
-        "name": "Variatie min temperatuur"
-      },
       "variation_temperature": {
         "name": "Variatie temperatuur"
       },
@@ -2213,25 +2266,6 @@
       }
     },
     "select": {
-      "actions": {
-        "name": "Acties",
-        "state": {
-          "add_duration": "Duur toevoegen",
-          "add_gratin": "Gratin toevoegen",
-          "cancel": "Annuleren",
-          "direct_steam": "Directe stoom",
-          "none": "Geen",
-          "pause": "Pauze",
-          "production_test": "Productietest",
-          "program_continue": "Programma hervatten",
-          "reset_programs_to_default": "Programma's terugzetten naar standaard",
-          "start": "Start",
-          "steam_shot": "Stoom shot",
-          "steamer_water_tank_door_open": "Klep stoomwatertank openen",
-          "stop": "Stop",
-          "stop_finish": "Stop afronden"
-        }
-      },
       "ads_dirtiness_setting_status": {
         "name": "Vuilheid",
         "state": {
@@ -2421,6 +2455,7 @@
           "none": "Geen",
           "off": "Uit",
           "pre-ironing": "Strijkdroog",
+          "ready_to_wear": "Draagdroog",
           "wardrobe": "Kastdroog"
         }
       },
@@ -2584,6 +2619,7 @@
           "duvet": "Dekbed",
           "eco": "Eco",
           "eco_40_60": "Eco 40-60",
+          "full_load": "Volle lading",
           "full_load_49": "Volle lading 49'",
           "full_load_59": "Volle lading 59'",
           "hand_wash": "Handwas",
@@ -2619,15 +2655,19 @@
           "activewear": "Sportkleding",
           "airtech": "AirTech",
           "allergy_safe": "Allergievrij",
+          "anti_allergy_cotton": "Anti-allergie katoen",
+          "anti_allergy_synthetic": "Anti-allergie synthetisch",
           "auto": "Auto",
           "baby_care": "Baby",
           "bedding": "Beddengoed",
           "bleaching": "Bleken",
           "clean": "Schoon",
           "color": "Kleur",
+          "cotton": "Katoen",
           "crystal_glass": "Kristalglas",
           "curtains": "Gordijnen",
           "dark_clothes": "Donkere was",
+          "delicates": "Delicaat",
           "down_feathers": "Donsveren",
           "draining": "Afpompen",
           "drum_clean": "Trommelreiniging",
@@ -2638,6 +2678,7 @@
           "fabric_care": "Textielverzorging",
           "glass": "Glas",
           "hygiene": "Hygi\u00ebne",
+          "impregnation": "Impregneren",
           "intensive": "Intensief",
           "intensive_59_32": "Intensief 59'/32'",
           "jeans": "Spijkerbroeken",
@@ -2652,6 +2693,7 @@
           "normal_wash": "Normale was",
           "odor_control": "Geurbeheersing",
           "one_hour": "1 uur",
+          "outerwear": "Buitenkleding",
           "pet_hair_removal": "Huisdierhaar verwijderen",
           "pets": "Huisdieren",
           "pillow": "Kussen",
@@ -2659,6 +2701,7 @@
           "plush_toys": "Knuffels",
           "power_39": "Power 39",
           "preheated": "Voorverwarmd",
+          "quick_intensive": "Snel intensief",
           "quick_pro": "Quick pro",
           "rinse_and_hold": "Spoelen en wachten",
           "rinsing_softening": "Spoelen & verzachten",
@@ -2667,8 +2710,10 @@
           "shoes": "Schoenen",
           "speed_14": "Snel 14",
           "speed_20": "Snel 20'",
+          "spinning": "Centrifugeren",
           "spinning_draining": "Centrifugeren & afpompen",
           "sportswear": "Sport",
+          "stain_program": "Vlekkenprogramma",
           "steam_refresh": "Stoomverfrissing",
           "swimwear": "Badkleding",
           "tights_stockings": "Panty\u2019s/Kousen",
@@ -2696,7 +2741,6 @@
           "intensive": "Intensief",
           "night": "Nacht",
           "normal": "Normaal",
-          "not_available": "Niet beschikbaar",
           "speed": "Snel",
           "uv": "UV"
         }
@@ -3036,7 +3080,6 @@
           "2_h_30_min": "02:30",
           "30_min": "00:30",
           "45_min": "00:45",
-          "not_available": "Niet beschikbaar",
           "not_set": "Niet ingesteld"
         }
       },
@@ -3116,9 +3159,6 @@
       }
     },
     "sensor": {
-      "actions": {
-        "name": "Acties"
-      },
       "activemodelightbrightness": {
         "name": "Helderheid verlichting actieve modus"
       },
@@ -3127,6 +3167,13 @@
       },
       "activemodemotorlevel": {
         "name": "Motorniveau actieve modus"
+      },
+      "actualoperatingstate": {
+        "name": "Bedrijfstoestand",
+        "state": {
+          "idle": "Inactief",
+          "running": "In bedrijf"
+        }
       },
       "adapttech_setting": {
         "name": "Adapt Tech-instelling"
@@ -3593,6 +3640,7 @@
           "program_selected": "Programma geselecteerd",
           "rinsing": "Spoelen",
           "running": "Actief",
+          "softening": "Verzachten",
           "spinning": "Centrifugeren",
           "ventilating": "Ventileren",
           "wash": "Wassen",
@@ -3615,7 +3663,17 @@
         "name": "Huidig wasprogramma fase 2"
       },
       "current_washing_program_phase_status": {
-        "name": "Huidig wasprogramma fase status"
+        "name": "Huidig wasprogramma fase status",
+        "state": {
+          "anti_crease": "Anti-kreuk",
+          "cooling_down": "Afkoelen",
+          "delay": "Uitgesteld",
+          "final_spin": "Eindcentrifuge",
+          "idle": "Inactief",
+          "rinsing": "Spoelen",
+          "spinning": "Centrifugeren",
+          "wash": "Wassen"
+        }
       },
       "current_water_level": {
         "name": "Huidig waterniveau"
@@ -3661,6 +3719,9 @@
       },
       "custard_room": {
         "name": "Vla-ruimte"
+      },
+      "cycles_until_next_cleaning": {
+        "name": "Cycli tot volgende reiniging"
       },
       "d1_program_id": {
         "name": "D 1 programma ID"
@@ -3749,9 +3810,6 @@
       },
       "delay_start_remaining_time_in_minutes": {
         "name": "Resterende tijd uitgestelde start"
-      },
-      "delay_start_set_time": {
-        "name": "Ingestelde tijd uitgestelde start"
       },
       "delay_time_hour_min": {
         "name": "Uitstel tijd uur min"
@@ -4081,7 +4139,12 @@
         "name": "Droogmodusvlag"
       },
       "drymodel": {
-        "name": "Droger model"
+        "name": "Droger model",
+        "state": {
+          "dry": "Drogen",
+          "wash": "Wassen",
+          "wash_and_dry": "Wassen en drogen"
+        }
       },
       "dryopen_defaultspinspeed": {
         "name": "Standaard centrifugesnelheid (open drogen)",
@@ -4121,9 +4184,6 @@
       },
       "emptywatertank": {
         "name": "Waterreservoir leeg"
-      },
-      "energy": {
-        "name": "Energie"
       },
       "energy_consumption_in_running_program": {
         "name": "Energieverbruik in huidig programma"
@@ -4452,6 +4512,9 @@
       "error_read_out_3_status": {
         "name": "Foutstatus uitlezen 3"
       },
+      "etwi": {
+        "name": "Secundaire temperatuur"
+      },
       "extra_soft": {
         "name": "Extra zacht"
       },
@@ -4735,6 +4798,12 @@
       "global_timer_remaining_time_in_minutes": {
         "name": "Resterende tijd hoofdtimer"
       },
+      "gratin_from_below_functionset_time_in_seconds": {
+        "name": "Gratin van onderaf insteltijd"
+      },
+      "gratin_function_set_time_in_seconds": {
+        "name": "Gratin-instellingstijd"
+      },
       "gratin_total_allowed_time_in_minutes": {
         "name": "Maximale gratineertijd"
       },
@@ -4778,7 +4847,7 @@
         "name": "Opdracht harde koppeling"
       },
       "hard_pairing_status": {
-        "name": "Harde koppeling status"
+        "name": "Harde koppelingsstatus"
       },
       "hardpairingstatus": {
         "name": "Harde koppeling status",
@@ -5254,6 +5323,12 @@
       "oven_temperature": {
         "name": "Oventemperatuur"
       },
+      "oven_temperature_unit": {
+        "name": "Oventemperatuur eenheid",
+        "state": {
+          "celsius": "Celsius"
+        }
+      },
       "oven_usage_value_alarm_limit": {
         "name": "Waarschuwingslimiet ovengebruik"
       },
@@ -5346,6 +5421,9 @@
       },
       "program_end_to_shutdown_time_in_minutes": {
         "name": "Tijd programma-einde tot uitschakelen"
+      },
+      "program_energy_estimate": {
+        "name": "Geschatte programma-energie"
       },
       "program_settingsdefault": {
         "name": "Standaard programma-instellingen"
@@ -8356,7 +8434,7 @@
         "name": "Wasmachine type maximale snelheid"
       },
       "washing_program_kg": {
-        "name": "Programmagewicht"
+        "name": "Maximale belading programma"
       },
       "washingtime": {
         "name": "Wastijd"
@@ -8545,6 +8623,9 @@
       "water_tank_level": {
         "name": "Niveau watertank"
       },
+      "water_tank_level_status": {
+        "name": "Status niveau watertank"
+      },
       "waterlevel": {
         "name": "Waterniveau"
       },
@@ -8721,9 +8802,6 @@
       "autodose": {
         "name": "Automatisch doseren"
       },
-      "automatic_ice_making": {
-        "name": "Automatisch ijs maken"
-      },
       "autotubclean": {
         "name": "Automatisch trommel reinigen"
       },
@@ -8769,6 +8847,9 @@
       "controldid19": {
         "name": "Stille modus"
       },
+      "controldid29": {
+        "name": "Warmwaterboost"
+      },
       "crisp_function_status": {
         "name": "Crisp-functie"
       },
@@ -8811,6 +8892,9 @@
       "fota_cmd": {
         "name": "Firmware-update"
       },
+      "gentle": {
+        "name": "Zacht"
+      },
       "greasefilterstatus": {
         "name": "Vetfiltertimer"
       },
@@ -8828,9 +8912,6 @@
       },
       "holiday_mode": {
         "name": "Vakantiemodus"
-      },
-      "ice_making_b_switch_status": {
-        "name": "IJsmaker B schakelaar status"
       },
       "ice_making_state": {
         "name": "IJsmaker status"
@@ -8874,9 +8955,6 @@
       "prewash": {
         "name": "Voorwas"
       },
-      "programoptionanticrease": {
-        "name": "Anti-kreuk"
-      },
       "proximitysensorsetavalibility": {
         "name": "Nabijheidssensor beschikbaar"
       },
@@ -8887,10 +8965,13 @@
         "name": "Sabbatmodus"
       },
       "save_mode": {
-        "name": "Spaarstand"
+        "name": "Eco-modus"
       },
       "selected_program_anticrease_status": {
         "name": "Anti-kreuk"
+      },
+      "selected_program_auto_door_open_function": {
+        "name": "Automatische deuropening"
       },
       "selected_program_entry_steam_status": {
         "name": "Stoomtoevoer"
@@ -8911,10 +8992,7 @@
         "name": "Sessiepairing"
       },
       "sf_mode": {
-        "name": "SF-modus"
-      },
-      "sf_sr_mutex_mode": {
-        "name": "SF SR mutex modus"
+        "name": "Supervriezen"
       },
       "showmeasuredtemperature": {
         "name": "Gemeten temperatuur weergeven"
@@ -8932,7 +9010,7 @@
         "name": "Geluid"
       },
       "sr_mode": {
-        "name": "SR-modus"
+        "name": "Super koelen"
       },
       "standby_mode_status": {
         "name": "Stand-bymodus"
@@ -9043,6 +9121,9 @@
     "command_rejected": {
       "message": "Het apparaat accepteert deze opdracht niet in de huidige toestand"
     },
+    "device_not_available": {
+      "message": "{device} is niet beschikbaar"
+    },
     "terms_not_accepted": {
       "message": "Bijgewerkte algemene voorwaarden van ConnectLife moeten in de ConnectLife-app worden geaccepteerd"
     }
@@ -9151,7 +9232,11 @@
       },
       "init": {
         "data": {
-          "device": "Selecteer apparaat"
+          "device": "Selecteer apparaat",
+          "push": "Pushupdates"
+        },
+        "data_description": {
+          "push": "Ontvangt wijzigingen van ConnectLife binnen enkele seconden, in plaats van elke minuut op te vragen. Zolang de verbinding actief is, vraagt de integratie ook elke 15 minuten op. Zet dit uit als er geen updates meer binnenkomen of als je verbindingsproblemen ziet; de integratie vraagt dan elke minuut op."
         },
         "description": "Configureer een apparaat."
       }

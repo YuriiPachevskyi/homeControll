@@ -21,8 +21,9 @@ from .const import (
     DOMAIN,
     SW_VERSION_PROPERTY,
 )
+from .action_hints import log_hints
 from .coordinator import ConnectLifeCoordinator, ConnectLifeStatisticsCoordinator
-from .dictionaries import Dictionaries, Dictionary, Property
+from .device_mappings import DeviceMappings, DeviceMapping, Property
 from .entity import ConnectLifeEntity
 from .statistics_sources import StatisticsSensorDef, enabled_sensors
 from connectlife.appliance import ConnectLifeAppliance, MAX_DATETIME
@@ -42,23 +43,23 @@ async def async_setup_entry(
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
     statistics_coordinator = hass.data[DOMAIN].get(f"{config_entry.entry_id}_statistics")
     for appliance in coordinator.data.values():
-        dictionary = Dictionaries.get_dictionary(appliance)
+        mapping = DeviceMappings.get_mapping(appliance)
         overrides = device_target_overrides(config_entry, appliance.device_id)
-        climate_bound = climate_bound_properties(appliance, dictionary, overrides)
+        climate_bound = climate_bound_properties(appliance, mapping, overrides)
         async_add_entities(
             ConnectLifeStatusSensor(
-                coordinator, appliance, s, dictionary.properties[s], dictionary
+                coordinator, appliance, s, mapping.properties[s], mapping
             )
             for s in appliance.status_list
             if s != SW_VERSION_PROPERTY
-            and has_platform(Platform.SENSOR, dictionary.properties[s])
+            and has_platform(Platform.SENSOR, mapping.properties[s])
             and s not in climate_bound
         )
         async_add_entities(
             ConnectLifeStatusSensor(
-                coordinator, appliance, name, prop, dictionary
+                coordinator, appliance, name, prop, mapping
             )
-            for name, prop in dictionary.properties.items()
+            for name, prop in mapping.properties.items()
             if prop.combine
             and name not in appliance.status_list
             and has_platform(Platform.SENSOR, prop)
@@ -69,11 +70,11 @@ async def async_setup_entry(
         )
     if statistics_coordinator is not None:
         for appliance in coordinator.data.values():
-            dictionary = Dictionaries.get_dictionary(appliance)
+            mapping = DeviceMappings.get_mapping(appliance)
             async_add_entities(
                 ConnectLifeStatisticsSensor(coordinator, statistics_coordinator, appliance, sensor)
                 for sensor in enabled_sensors(
-                    dictionary.statistics_source, dictionary.statistics_sensors
+                    mapping.statistics_source, mapping.statistics_sensors
                 )
             )
 
@@ -93,44 +94,45 @@ class ConnectLifeStatusSensor(ConnectLifeEntity, SensorEntity):
         coordinator: ConnectLifeCoordinator,
         appliance: ConnectLifeAppliance,
         status: str,
-        dd_entry: Property,
-        dictionary: Dictionary,
+        prop: Property,
+        mapping: DeviceMapping,
     ):
         """Initialize the entity."""
         super().__init__(coordinator, appliance, status, Platform.SENSOR)
         self.status = status
         self._unavailable_status = status
-        self._unavailable_value = dd_entry.unavailable
-        self.combine = dd_entry.combine
-        self.read_only = True if self.combine else dd_entry.sensor.read_only
-        self.multiplier = dd_entry.sensor.multiplier
-        self.unknown_value = dd_entry.sensor.unknown_value
+        self._unavailable_value = prop.unavailable
+        self._available_when = prop.available_when
+        self.combine = prop.combine
+        self.read_only = True if self.combine else prop.sensor.read_only
+        self.multiplier = prop.sensor.multiplier
+        self.unknown_value = prop.sensor.unknown_value
 
-        device_class = dd_entry.sensor.device_class
+        device_class = prop.sensor.device_class
         self.options_map: dict[int, str] | None = None
         current_value = self.coordinator.data[self.device_id].status_list.get(status)
-        if device_class == SensorDeviceClass.ENUM and dd_entry.sensor.options is not None:
+        if device_class == SensorDeviceClass.ENUM and prop.sensor.options is not None:
             # Copy: unmapped values are added per-entity, avoid leaking to other appliances.
-            self.options_map = dict(dd_entry.sensor.options)
+            self.options_map = dict(prop.sensor.options)
             self._attr_options = list(self.options_map.values())
         elif device_class is None and isinstance(current_value, datetime.datetime):
             device_class = SensorDeviceClass.TIMESTAMP
         if device_class == SensorDeviceClass.TIMESTAMP and self.unknown_value is None:
             self.unknown_value = MAX_DATETIME
-        state_class = dd_entry.sensor.state_class
+        state_class = prop.sensor.state_class
         self.entity_description = SensorEntityDescription(
             key=self._attr_unique_id,
             device_class=device_class,
-            entity_registry_visible_default=not dd_entry.hide,
-            entity_registry_enabled_default=not dd_entry.optional,
-            icon=dd_entry.icon,
+            entity_registry_visible_default=not prop.hide,
+            entity_registry_enabled_default=not prop.optional,
+            icon=prop.icon,
             name=status.replace("_", " "),
             native_unit_of_measurement=to_unit(
-                dd_entry.sensor.unit, appliance=appliance, dictionary=dictionary
+                prop.sensor.unit, appliance=appliance, mapping=mapping
             ),
             state_class=state_class,
-            translation_key=self.to_translation_key(dd_entry.translation_key or status),
-            entity_category=dd_entry.entity_category,
+            translation_key=self.to_translation_key(prop.translation_key or status),
+            entity_category=prop.entity_category,
         )
         self._refresh_state()
 
@@ -185,21 +187,27 @@ class ConnectLifeStatusSensor(ConnectLifeEntity, SensorEntity):
     async def async_set_value(self, value: int) -> None:
         """Set value for this sensor."""
         _LOGGER.debug("Setting %s to %d on %s", self.status, value, self.nickname)
-        if self.read_only is None:
-            _LOGGER.warning(
-                "%s may be read-only on %s", self.entity_description.name, self.nickname
-            )
-        elif self.read_only:
+        if self.read_only:
             raise ServiceValidationError(
                 f"{self.entity_description.name} is read-only on {self.nickname}"
             )
         await self.async_update_device({self.status: value})
+        # A sensor has no control, so this asks for feedback (see action_hints for the rules).
+        if appliance := self.coordinator.data.get(self.device_id):
+            log_hints(
+                self.hass,
+                f"{DOMAIN}.{SERVICE_SET_VALUE}",
+                DeviceMappings.get_mapping(appliance),
+                self.device_id,
+                f"{appliance.device_nickname} ({appliance.device_type_code}-{appliance.device_feature_code})",
+                {self.status: value},
+            )
 
 
 class ConnectLifeStatisticsSensor(CoordinatorEntity[ConnectLifeStatisticsCoordinator], SensorEntity):
     """Sensor derived from a ConnectLife statistics endpoint.
 
-    The endpoint (and the sensor set) is selected per device type via the data dictionary
+    The endpoint (and the sensor set) is selected per device type via the mapping
     ``statistics_source``; see :mod:`.statistics_sources`. The energy coordinator stores
     the fetched result per device and this sensor extracts its datapoint via ``sensor.value``.
     """

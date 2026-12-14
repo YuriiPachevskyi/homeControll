@@ -1,0 +1,76 @@
+# Washing Machine WFSE1114-LVW002, product name WF5S1045BW
+properties:
+- property: Current_program_phase
+  # Phases as in this feature code's ConnectLife property list.
+  sensor:
+    device_class: enum
+    options:
+      0: not_available
+      1: weigh
+      2: prewash
+      3: wash
+      4: rinsing
+      5: softening
+      6: anti_crease
+      7: spinning
+      8: drying
+      9: ventilating
+      10: finished
+      11: delay
+- property: DefaultSpinSpeed
+  sensor:
+    multiplier: 100
+- property: DryOpen_DefaultSpinSpeed
+  # Sample value: 14
+  sensor:
+    read_only: true
+    unit: rpm
+    multiplier: 100
+- property: Electricit_consumption
+  sensor:
+    state_class: total
+  combine:
+    - property: Electricit_consumption_decimal
+- property: RinseNum
+  sensor: # Sample value: 2
+    unit: times
+- property: Selected_program_ID
+  sensor: # Sample value: 9
+    read_only: true
+    device_class: enum
+    options:
+      1: cotton_dry # not verified
+      2: synthetic_dry # not verified
+      4: refresh # not verified
+      6: drum_clean
+      7: cotton
+      8: synthetic
+      9: eco_40_60
+      10: wool
+      11: quick_15
+      12: mix
+      13: extra_hygiene # not verified
+      14: spin
+      15: allergy_care
+      16: baby_care
+      18: sportswear
+      19: down
+      20: rinse_spin
+      21: silk_delicate
+      24: shirts
+      41: power_49
+      42: auto
+      44: bedding
+      45: jeans
+- property: Spin_speed_rpm
+  sensor: # Sample value: 10
+    read_only: true
+    unit: rpm
+    multiplier: 100
+- property: temperature
+  sensor:   # Sample value: 2
+    read_only: true
+    device_class: temperature
+    unit: °C
+    multiplier: 10
+    state_class: measurement

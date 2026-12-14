@@ -1,0 +1,2 @@
+# The temperature limits (refrigerator/freeze/variation min/max) are read-only and use the sensors from 026.yaml.
+properties: []

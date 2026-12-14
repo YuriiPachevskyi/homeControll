@@ -12,7 +12,7 @@ from connectlife.appliance import ConnectLifeAppliance
 
 from .const import DOMAIN
 from .coordinator import ConnectLifeCoordinator
-from .dictionaries import Dictionaries, Property
+from .device_mappings import DeviceMappings, Property
 from .entity import ConnectLifeEntity
 from .utils import climate_bound_properties, device_target_overrides, has_platform
 
@@ -27,15 +27,15 @@ async def async_setup_entry(
     """Set up ConnectLife sensors."""
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
     for appliance in coordinator.data.values():
-        dictionary = Dictionaries.get_dictionary(appliance)
+        mapping = DeviceMappings.get_mapping(appliance)
         overrides = device_target_overrides(config_entry, appliance.device_id)
-        climate_bound = climate_bound_properties(appliance, dictionary, overrides)
+        climate_bound = climate_bound_properties(appliance, mapping, overrides)
         async_add_entities(
             ConnectLifeSwitch(
-                coordinator, appliance, s, dictionary.properties[s]
+                coordinator, appliance, s, mapping.properties[s]
             )
             for s in appliance.status_list
-            if has_platform(Platform.SWITCH, dictionary.properties[s])
+            if has_platform(Platform.SWITCH, mapping.properties[s])
             and s not in climate_bound
         )
 
@@ -48,29 +48,30 @@ class ConnectLifeSwitch(ConnectLifeEntity, SwitchEntity):
         coordinator: ConnectLifeCoordinator,
         appliance: ConnectLifeAppliance,
         status: str,
-        dd_entry: Property,
+        prop: Property,
     ):
         """Initialize the entity."""
         super().__init__(coordinator, appliance, status, Platform.SWITCH)
         self.status = status
         self._unavailable_status = status
-        self._unavailable_value = dd_entry.unavailable
+        self._unavailable_value = prop.unavailable
+        self._available_when = prop.available_when
         self.command_name = (
-            dd_entry.switch.command_name if dd_entry.switch.command_name else status
+            prop.switch.command_name if prop.switch.command_name else status
         )
-        self.off = dd_entry.switch.off
-        self.on = dd_entry.switch.on
-        self.command_off = self.off - dd_entry.switch.command_adjust
-        self.command_on = self.on - dd_entry.switch.command_adjust
+        self.off = prop.switch.off
+        self.on = prop.switch.on
+        self.command_off = self.off - prop.switch.command_adjust
+        self.command_on = self.on - prop.switch.command_adjust
         self.entity_description = SwitchEntityDescription(
             key=self._attr_unique_id,
-            entity_registry_visible_default=not dd_entry.hide,
-            entity_registry_enabled_default=not dd_entry.optional,
-            icon=dd_entry.icon,
+            entity_registry_visible_default=not prop.hide,
+            entity_registry_enabled_default=not prop.optional,
+            icon=prop.icon,
             name=status.replace("_", " "),
-            translation_key=self.to_translation_key(dd_entry.translation_key or status),
-            device_class=dd_entry.switch.device_class,
-            entity_category=dd_entry.entity_category,
+            translation_key=self.to_translation_key(prop.translation_key or status),
+            device_class=prop.switch.device_class,
+            entity_category=prop.entity_category,
         )
         self._refresh_state()
 

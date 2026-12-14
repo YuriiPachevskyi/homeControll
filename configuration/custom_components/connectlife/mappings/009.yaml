@@ -1,0 +1,523 @@
+device_type_name: Air conditioner
+statistics:
+  source: air_duct_energy
+  daily_energy_kwh: true
+properties:
+  - property: aus_zone1_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone1_power
+    switch:
+      device_class: switch
+  - property: aus_zone2_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone2_power
+    switch:
+      device_class: switch
+  - property: aus_zone3_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone3_power
+    switch:
+      device_class: switch
+  - property: aus_zone4_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone4_power
+    switch:
+      device_class: switch
+  - property: aus_zone5_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone5_power
+    switch:
+      device_class: switch
+  - property: aus_zone6_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone6_power
+    switch:
+      device_class: switch
+  - property: aus_zone7_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone7_power
+    switch:
+      device_class: switch
+  - property: aus_zone8_opencontrol
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:valve
+  - property: aus_zone8_power
+    switch:
+      device_class: switch
+  - property: f-filter
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    icon: mdi:air-filter
+    entity_category: diagnostic
+  - property: f_cool_qvalue
+    # The unit's own estimate of its cooling output, in W (not BTU/h: #657).
+    sensor:
+      device_class: power
+      unit: W
+      state_class: measurement
+    icon: mdi:snowflake
+  - property: f_e_arkgrille
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_dwmachine
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_incoiltemp
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_incom
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_indisplay
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_ineeprom
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_inele
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_infanmotor
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_inhumidity
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_inkeys
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_intemp
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_invzero
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_inwifi
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_outcoiltemp
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_outeeprom
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_outgastemp
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_outtemp
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_over_cold
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_over_hot
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_push
+    disable: true
+  - property: f_e_upmachine
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_e_waterfull
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+    hide: true
+    entity_category: diagnostic
+  - property: f_ecm
+    # f_ecm: appears to indicate which unit f_electricity uses (f_ecm=1
+    # has been observed alongside mA current values; absent in 009-104,
+    # which reports in hW). Exposed as a diagnostic so users can report
+    # the value alongside f_electricity readings.
+    sensor:
+      read_only: true
+    entity_category: diagnostic
+    optional: true
+  - property: f_electricity
+    # f_electricity: unit varies by device. Most devices observed report
+    # in mA. Devices that report in other units (e.g. hW), need a
+    # per-feature override mapping to power/kW (see e.g. 009-104).
+    # The companion property f_ecm appears to discriminate the scheme
+    # (f_ecm=1 → mA; absent → hW).
+    sensor:
+      device_class: current
+      unit: mA
+      read_only: true
+      state_class: measurement
+    hide: true
+  - property: f_heat_qvalue
+    # The unit's own estimate of its heating output, in W (not BTU/h: #657).
+    sensor:
+      device_class: power
+      unit: W
+      state_class: measurement
+    icon: mdi:weather-sunny
+  - property: f_humidity
+    climate:
+      target: current_humidity
+      unknown_value: 128
+  - property: f_power_consumption
+    # Not reported by current units, and always 0 where it was (#390, #540). Use Daily energy instead.
+    disable: true
+  - property: f_power_display
+    sensor:
+      device_class: power
+      unit: W
+      read_only: true
+      state_class: measurement
+    icon: mdi:lightning-bolt
+  - property: f_temp_in
+    climate:
+      target: current_temperature
+  - property: f_votage
+    sensor:
+      device_class: voltage
+      unit: V
+      state_class: measurement
+    optional: true
+    entity_category: diagnostic
+  - property: t_8heat
+    switch:
+      device_class: switch
+    icon: mdi:snowflake-thermometer
+    # Only in heat mode.
+    available_when:
+      t_power: 1
+      t_work_mode: 1
+  - property: t_beep
+    binary_sensor:
+      options:
+        0: off
+        1: on
+    optional: true
+    entity_category: diagnostic
+  - property: t_device_info
+    disable: true
+  - property: t_dimmer
+    switch:
+      device_class: switch
+      "on": 0
+      "off": 1
+    icon: mdi:lightbulb-on
+    entity_category: config
+  - property: t_eco
+    switch:
+      device_class: switch
+    icon: mdi:leaf
+    # Not in auto mode.
+    available_when:
+      t_power: 1
+      t_work_mode: [0, 1, 2, 3]
+  - property: t_fan_mute
+    switch:
+      device_class: switch
+    icon: mdi:volume-variant-off
+    # Not in dry or auto mode.
+    available_when:
+      t_power: 1
+      t_work_mode: [0, 1, 2]
+  - property: t_fan_speed
+    climate:
+      target: fan_mode
+      options:
+        0: auto
+        5: low
+        6: middle_low
+        7: medium
+        8: middle_high
+        9: high
+  - property: t_fan_speed_s
+    disable: true
+  - property: t_fanspeedCV
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:fan
+  - property: t_fanspeedcv
+    number:
+      min_value: 0
+      max_value: 100
+      unit: "%"
+    icon: mdi:fan
+  - property: t_fresh_air
+    switch:
+      device_class: switch
+    icon: mdi:weather-windy
+  - property: t_left_right
+    # On/off horizontal swing. Used as the swing_horizontal_mode control on
+    # devices that expose t_left_right but not t_swing_direction; when both are
+    # present, t_swing_direction wins unless overridden per device (#580).
+    switch:
+      device_class: switch
+    climate:
+      target: swing_horizontal_mode
+      priority: 2
+      options:
+        0: "off"
+        1: "on"
+    icon: mdi:arrow-left-right
+  - property: t_power
+    climate:
+      target: is_on
+  - property: t_purify
+    switch:
+      device_class: switch
+    icon: mdi:air-purifier
+  - property: t_sleep
+    select:
+      options:
+        0: "off"
+        1: general
+        2: for_old
+        3: for_young
+        4: for_kid
+    icon: mdi:power-sleep
+  - property: t_super
+    switch:
+      device_class: switch
+    icon: mdi:run-fast
+    # Only in heat or cool mode.
+    available_when:
+      t_power: 1
+      t_work_mode: [1, 2]
+  - property: t_swing_follow
+    select:
+      options:
+        0: "off"
+        1: follow
+        2: not_follow
+    icon: mdi:account-arrow-right
+  - property: t_swing_angle
+    climate:
+      target: swing_mode
+      # Preferred swing_mode control: this multi-position axis wins over the
+      # on/off t_up_down fallback on devices that expose both.
+      priority: 1
+      options:
+        # Ordered logically, not by key
+        0: swing
+        1: auto
+        7: top
+        6: high
+        5: mid_high
+        4: mid_low
+        3: low
+        2: bottom
+  - property: t_swing_direction
+    climate:
+      target: swing_horizontal_mode
+      options:
+        # Ordered logically, not by key
+        3: swing
+        2: both_sides
+        4: left
+        0: forward
+        1: right
+  - property: t_up_down
+    # On/off vertical swing. Used as the swing_mode control on devices that
+    # expose t_up_down but not the richer t_swing_angle (priority 1); when both
+    # are present, t_swing_angle wins and t_up_down falls back to this switch.
+    switch:
+      device_class: switch
+    climate:
+      target: swing_mode
+      priority: 2
+      options:
+        0: "off"
+        1: "on"
+    icon: mdi:arrow-oscillating
+  - property: t_temp
+    climate:
+      target: target_temperature
+      # Reported in modes without a setpoint, e.g. dry (#772).
+      unknown_value: 0
+      max_value:
+        celsius: 32
+        fahrenheit: 90
+      min_value:
+        celsius: 16
+        fahrenheit: 61
+  - property: t_temp_compensate
+    # Signed 4-bit encoding: 0..7 = 0..+7 °C, 9..15 = -7..-1 °C (value 8 / -8 unused).
+    # Full range applies in non-AI modes; AI mode (t_tms=1) limits effective offset to ±3 °C.
+    select:
+      options:
+        9: "offset_minus_7"
+        10: "offset_minus_6"
+        11: "offset_minus_5"
+        12: "offset_minus_4"
+        13: "offset_minus_3"
+        14: "offset_minus_2"
+        15: "offset_minus_1"
+        0: "offset_0"
+        1: "offset_plus_1"
+        2: "offset_plus_2"
+        3: "offset_plus_3"
+        4: "offset_plus_4"
+        5: "offset_plus_5"
+        6: "offset_plus_6"
+        7: "offset_plus_7"
+    icon: mdi:thermometer-plus
+    entity_category: config
+  - property: t_temp_type
+    climate:
+      target: temperature_unit
+      options:
+        0: celsius
+        1: fahrenheit
+  - property: t_tms
+    switch:
+      device_class: switch
+  - property: t_work_mode
+    climate:
+      target: hvac_mode
+      options:
+        0: fan_only
+        1: heat
+        2: cool
+        3: dry
+        4: auto
+  # Observed on some units (e.g. 009-19901, 009-109, 009-117) but their
+  # meaning and value range are not yet known, so they are intentionally
+  # left unmapped (they surface as generic diagnostic sensors). Map them
+  # once their semantics are confirmed from a device that actually uses them:
+  #   - t_dal
+  #   - t_demand_response  (likely utility demand-response, unconfirmed)
+  #   - t_talr

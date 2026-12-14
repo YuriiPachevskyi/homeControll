@@ -1,0 +1,427 @@
+# Tumble dryer
+device_type_name: Tumble dryer
+statistics:
+  source: energy_consumption_curve
+  daily_energy_kwh: true
+# Actions 1 stop, 2 start/resume, 3 pause, verified on the DH3S802BW3 (030-1wk080066v0w, #758). machine_status:
+# 1 standby, 2 running, 3 paused. ApplicationPermissions: 0 none, 1 monitoring only, 2 everything except starting,
+# 3 also starting (remote start enabled on the dryer). But the DHSE10-BVW113 (030-1wk100266v0f, #538) starts and
+# stops at 2, so the buttons show at 2 too; a dryer that rejects a command reports an error.
+buttons:
+  - key: start
+    icon: mdi:play
+    available_when:
+      ApplicationPermissions: [2, 3]
+      machine_status: [1, 3]
+    write:
+      Actions: 2
+  - key: pause
+    icon: mdi:pause
+    available_when:
+      ApplicationPermissions: [2, 3]
+      machine_status: 2
+    write:
+      Actions: 3
+  - key: stop
+    icon: mdi:stop
+    available_when:
+      ApplicationPermissions: [2, 3]
+      machine_status: [2, 3]
+    write:
+      Actions: 1
+properties:
+  - property: Actions
+    # Replaced by the start, pause and stop buttons; always reads 0.
+    disable: true
+  - property: AntiCrease
+    icon: mdi:iron
+    switch:
+  - property: ApplicationPermissions
+    # Sample value: 2
+    optional: true
+  - property: Aromatherapy
+    # Sample value: 0
+    optional: true
+  - property: Auxiliary_heat
+    # Sample value: 0
+    optional: true
+  - property: Child_lock
+    icon: mdi:lock
+    entity_category: config
+    switch:
+  - property: Clean_Filter
+    icon: mdi:brush-variant
+    # The ConnectLife self-check table lists Clean_Filter = 1 as the "filter status" fault.
+    binary_sensor:
+      device_class: problem
+      options:
+        0: off
+        1: on
+        2: on
+  - property: Current_program_phase
+    icon: mdi:tumble-dryer
+    sensor:
+      device_class: enum
+      options:
+        0: idle
+        1: delay_start_waiting
+        2: running
+        3: running
+        4: anti_crease
+        5: finished
+      read_only: true
+    # Sample value: 0
+  - property: DelayEndTime_Hour
+    icon: mdi:clock-end
+    number:
+      min_value: 0
+      max_value: 24
+  - property: DelayEndTime_Minute
+    # Sample value: 0
+    optional: true
+  - property: Door_status
+    # 1 when the door is open, 2 when closed (#758, #821)
+    unavailable: 0
+    binary_sensor:
+      device_class: door
+      options:
+        1: on
+        2: off
+    icon: mdi:door
+  - property: DownLight_LightTime
+    # Sample value: 0
+    optional: true
+  - property: Drum_Light
+    icon: mdi:lightbulb
+    entity_category: config
+    switch:
+  - property: Dry_Level
+    icon: mdi:weather-sunny
+    select:
+      options:
+        1: low
+        2: medium
+        3: high
+  - property: Dry_Level_show
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesDryLevel
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesDryLevel1
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesDryTarget
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesDryTarget1
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesMaterialCharacteristics
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesMaterialCharacteristics_first
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesMaterialCharacteristics_second
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothesMaterialCharacteristics_third
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_eighth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_eleventh
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_fifth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_first
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_fourth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_ninth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_second
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_seventh
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_sixth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_tenth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_third
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_thirteenth
+    # Sample value: 0
+    optional: true
+  - property: DryingWizzard_ClothingType_twelfth
+    # Sample value: 0
+    optional: true
+  - property: Electricit_consumption
+    icon: mdi:lightning-bolt
+    sensor:
+      device_class: energy
+      unit: kWh
+      read_only: true
+      state_class: total_increasing
+    combine:
+      - property: Electricit_consumption_int
+      - property: Electricit_consumption_decimal
+        multiplier: 0.01
+  - property: Favour_program_ID
+    # Sample value: 0
+  - property: Hard_pairing_commond
+    # Sample value: 0
+  - property: Hard_pairing_status
+    # Sample value: 0
+  - property: Ion_Refresh
+    # Sample value: 0
+  - property: Iron_Dry_Time
+    # Sample value: 145
+  - property: Language
+    # Sample value: 0
+  - property: Natural_Dry
+    icon: mdi:tumble-dryer
+    switch:
+  - property: Night_Dry
+    # Sample value: 0
+  - property: Pause_AntiCrease_flag
+    # Sample value: 0
+  - property: QuickerMode
+    icon: mdi:clock-fast
+    # Sample value: 0
+  - property: Remaining_time_of_selected_program
+    icon: mdi:clock-end
+    sensor:
+      device_class: duration
+      unit: min
+      read_only: true
+  - property: ScreenSaverTime
+    # Sample value: 0
+  - property: Selected_program_ID
+    icon: mdi:selection-ellipse-arrow-inside
+    select:
+      options:
+        1: auto
+        2: allergy_care
+        3: refresh
+        4: sportswear
+        5: towels
+        7: time
+        8: cotton
+        9: baby_care
+        10: synthetic
+        11: wool
+        12: delicates
+        13: quick_30
+        17: shirts
+        18: bedding
+        19: down
+        28: eco
+  - property: Selected_program_remaining_time_in_minutes
+    sensor:
+      device_class: duration
+      unit: min
+      read_only: true
+    icon: mdi:clock-end
+  - property: Selected_program_total_running_time
+    icon: mdi:timer
+    sensor:
+      device_class: duration
+      unit: min
+      read_only: true
+  - property: Selected_program_total_running_time_in_minutes
+    sensor:
+      read_only: true
+      device_class: duration
+      unit: min
+    icon: mdi:timer
+  - property: Selected_program_total_time
+    icon: mdi:timer
+    sensor:
+      device_class: duration
+      unit: min
+      read_only: true
+  - property: Selected_program_total_time_in_minutes
+    sensor:
+      read_only: true
+      device_class: duration
+      unit: min
+    icon: mdi:timer
+  - property: Session_pairing_commond
+    # Sample value: 0
+    optional: true
+  - property: Session_pairing_states
+    # Sample value: 0
+    optional: true
+  - property: Sound_setting
+    # Sample value: 0
+    optional: true
+  - property: StandardElectricitConsumption
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      device_class: energy
+      unit: kWh
+      read_only: true
+      state_class: total_increasing
+    combine:
+      - property: StandardElectricitConsumption_int
+      - property: StandardElectricitconsumption_decimal
+        multiplier: 0.01
+  - property: Steam
+    # Sample value: 0
+    hide: true
+  - property: SteamEngineLackWaterState
+    # Sample value: 0
+    optional: true
+  - property: Store_Dry_Time
+    # Sample value: 235
+    hide: true
+  - property: UV_Sterilization
+    # Sample value: 0
+    hide: true
+  - property: Waterbox_Full
+    icon: mdi:water-alert
+    # The ConnectLife self-check table lists Waterbox_Full = 1 as the "water container" fault.
+    binary_sensor:
+      device_class: problem
+      options:
+        0: off
+        1: on
+        2: on
+  - property: Wear_Dry_Time
+    # Sample value: 220
+    hide: true
+  - property: currrent_dry_level_time
+    # Sample value: 12
+    hide: true
+  - property: default_dry_level
+    # Sample value: 1
+    hide: true
+  - property: delay_close_dryer_time
+    # Sample value: 0
+    optional: true
+  - property: delay_time_hour_min
+    # Sample value: 4
+    optional: true
+  - property: dry_time
+    icon: mdi:timer
+    select:
+      options:
+        1: wardrobe
+        2: pre-ironing
+        3: extra_dry
+  - property: drying_linkage_order
+    # Sample value: 0
+    hide: true
+  - property: drying_linkage_preheat_time
+    # Sample value: 0
+    hide: true
+  - property: drying_linkage_programid
+    # Sample value: 0
+    hide: true
+  - property: drying_washing_linkage_state
+    # Sample value: 0
+    hide: true
+  - property: energy
+    # Follows the selected program (e.g. 34 towels, 54 auto, #758), not the energy used, so no state class:
+    # not offered in the Energy dashboard (use Daily energy).
+    entity_category: diagnostic
+    translation_key: program_energy_estimate
+    sensor:
+      device_class: energy
+      unit: Wh
+      read_only: true
+  - property: error_code
+    # Codes from the ConnectLife self-check catalog for device type 030 (featureCode "All"), as reported in
+    # the device diagnostics (self_check). Codes not listed here show as their number.
+    icon: mdi:alert-circle-outline
+    entity_category: diagnostic
+    translation_key: dryer_error_code
+    sensor:
+      device_class: enum
+      read_only: true
+      options:
+        0: none
+        1: error_1
+        2: error_2
+        3: error_3
+        4: error_4
+        5: error_5
+        6: error_6
+        7: error_7
+        8: error_8
+        9: error_9
+        10: error_10
+        11: error_11
+        12: error_12
+        14: error_14
+        15: error_15
+        16: error_16
+        17: error_17
+        18: error_18
+        19: error_19
+        20: error_20
+        21: error_21
+        22: error_22
+        23: error_23
+        24: error_24
+        25: error_25
+        26: error_26
+        27: error_27
+        28: error_28
+  - property: machine_status
+    icon: mdi:tumble-dryer
+    sensor:
+      device_class: enum
+      options:
+        0: "off"
+        1: standby
+        2: running
+        3: paused
+        # 4 is "Error" in the property list (machine_status: 0:Standby,1:Open,2:Running,3:Pause,4:Error).
+        4: alarm
+      read_only: true
+  - property: mute
+    icon: mdi:volume-off
+    entity_category: config
+    switch:
+  - property: parse_lib_ver
+    # Sample value: 20241030
+    optional: true
+  - property: selected_program
+    hide: true
+    entity_category: diagnostic
+  - property: stoprunning_flag
+    # Sample value: 0
+    optional: true
+  - property: support_preheat_state
+    # Sample value: 1
+    optional: true
+  - property: temperature
+    # Sample value: 2
+    optional: true
+  - property: timezone
+    # Sample value: 0
+    optional: true
+  - property: washing_machine_type
+    # Sample value: 0
+    optional: true
+  - property: washing_machine_type_kg
+    # Sample value: 0
+    optional: true

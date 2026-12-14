@@ -28,12 +28,15 @@ from .const import (
     TEMPERATURE_UNIT,
 )
 from .coordinator import ConnectLifeCoordinator
-from .dictionaries import Dictionaries, Dictionary
+from .device_mappings import DeviceMappings, DeviceMapping
 from .entity import ConnectLifeEntity
-from .utils import has_platform, to_temperature_map, normalize_temperature_unit
+from .utils import has_platform, native_attr, to_temperature_map, normalize_temperature_unit
 from connectlife.appliance import ConnectLifeAppliance
 
 _LOGGER = logging.getLogger(__name__)
+
+TEMPERATURE_UNIT_ATTR = native_attr(WaterHeaterEntity, "temperature_unit")
+TARGET_TEMPERATURE_ATTR = native_attr(WaterHeaterEntity, TARGET_TEMPERATURE)
 
 
 class WaterHeaterEntityDescription(EntityDescription, frozen_or_thawed=True):
@@ -49,14 +52,14 @@ async def async_setup_entry(
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
     entities = []
     for appliance in coordinator.data.values():
-        dictionary = Dictionaries.get_dictionary(appliance)
-        if is_water_heater(dictionary):
-            entities.append(ConnectLifeWaterHeater(coordinator, appliance, dictionary))
+        mapping = DeviceMappings.get_mapping(appliance)
+        if is_water_heater(mapping):
+            entities.append(ConnectLifeWaterHeater(coordinator, appliance, mapping))
     async_add_entities(entities)
 
 
-def is_water_heater(dictionary: Dictionary):
-    for prop in dictionary.properties.values():
+def is_water_heater(mapping: DeviceMapping):
+    for prop in mapping.properties.values():
         if has_platform(Platform.WATER_HEATER, prop):
             return True
     return False
@@ -67,7 +70,6 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
 
     _attr_name = None
     _attr_precision = PRECISION_WHOLE
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     unknown_values: dict[str, int | None]
     target_map: dict[str, str]
     is_on: bool
@@ -86,7 +88,7 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
             self,
             coordinator: ConnectLifeCoordinator,
             appliance: ConnectLifeAppliance,
-            data_dictionary: Dictionary,
+            mapping: DeviceMapping,
     ):
         """Initialize the entity."""
         super().__init__(coordinator, appliance, "waterheater", Platform.WATER_HEATER)
@@ -97,6 +99,7 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
             translation_key=DOMAIN
         )
 
+        setattr(self, TEMPERATURE_UNIT_ATTR, UnitOfTemperature.CELSIUS)
         self.target_map = {}
         self.operation_map = {}
         self.operation_reverse_map = {}
@@ -107,16 +110,16 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
         self.max_temperature_map = {}
         self.unknown_values = {}
 
-        for dd_entry in data_dictionary.properties.values():
-            if has_platform(Platform.WATER_HEATER, dd_entry) and dd_entry.name in appliance.status_list and dd_entry.water_heater.target is not None:
-                target = dd_entry.water_heater.target
+        for prop in mapping.properties.values():
+            if has_platform(Platform.WATER_HEATER, prop) and prop.name in appliance.status_list and prop.water_heater.target is not None:
+                target = prop.water_heater.target
                 if target in self.target_map:
                     _LOGGER.warning(
                         "%s and %s both map to water_heater %s for %s; using %s. "
                         "The device exposes more properties than its mapping expects — please report it.",
-                        self.target_map[target], dd_entry.name, target, self.nickname, dd_entry.name,
+                        self.target_map[target], prop.name, target, self.nickname, prop.name,
                     )
-                self.target_map[target] = dd_entry.name
+                self.target_map[target] = prop.name
 
         for target, status in self.target_map.items():
             if target == IS_ON:
@@ -128,27 +131,27 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
                     self._attr_supported_features |= WaterHeaterEntityFeature.OPERATION_MODE
             elif target == TARGET_TEMPERATURE:
                 self._attr_supported_features |= WaterHeaterEntityFeature.TARGET_TEMPERATURE
-                self._attr_target_temperature = None
-                self.min_temperature_map = to_temperature_map(data_dictionary.properties[status].water_heater.min_value)
+                setattr(self, TARGET_TEMPERATURE_ATTR, None)
+                self.min_temperature_map = to_temperature_map(mapping.properties[status].water_heater.min_value)
                 if min_temp := self.get_temperature_limit(self.min_temperature_map):
                     self._attr_min_temp = min_temp
-                self.max_temperature_map = to_temperature_map(data_dictionary.properties[status].water_heater.max_value)
+                self.max_temperature_map = to_temperature_map(mapping.properties[status].water_heater.max_value)
                 if max_temp := self.get_temperature_limit(self.max_temperature_map):
                     self._attr_max_temp = max_temp
             elif target == TEMPERATURE_UNIT:
-                for k, v in data_dictionary.properties[status].water_heater.options.items():
+                for k, v in mapping.properties[status].water_heater.options.items():
                     unit = normalize_temperature_unit(v)
                     if isinstance(unit, UnitOfTemperature):
                         self.temperature_unit_map[k] = unit
             elif target == STATE:
                 # TODO: map to multiple states
-                self.state_map = data_dictionary.properties[status].water_heater.options
+                self.state_map = mapping.properties[status].water_heater.options
                 self.state_reverse_map = {v: k for k, v in self.state_map.items()}
                 self.state_on = next(v for v in self.state_map.values() if v != STATE_OFF)
                 self._attr_states = list(self.state_map.values())
                 self._attr_state = None
             elif target == CURRENT_OPERATION:
-                self.operation_map = data_dictionary.properties[status].water_heater.options
+                self.operation_map = mapping.properties[status].water_heater.options
                 self.operation_reverse_map = {v: k for k, v in self.operation_map.items()}
                 self._attr_operation_list = list(self.operation_map.values())
                 if IS_ON in self.target_map and STATE_OFF not in self._attr_operation_list:
@@ -157,10 +160,10 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
                 self._attr_current_operation = None
             elif target == IS_AWAY_MODE_ON:
                 self._attr_supported_features |= WaterHeaterEntityFeature.AWAY_MODE
-                reverse = {v: k for k, v in data_dictionary.properties[status].water_heater.options.items()}
+                reverse = {v: k for k, v in mapping.properties[status].water_heater.options.items()}
                 self.away_mode_on = reverse[True]
                 self.away_mode_off = reverse[False]
-            self.unknown_values[status] = data_dictionary.properties[status].water_heater.unknown_value
+            self.unknown_values[status] = mapping.properties[status].water_heater.unknown_value
 
         self.update_state()
 
@@ -191,7 +194,7 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
                         _LOGGER.warning("Got unexpected value %d for %s (%s)", value, status, self.nickname)
                 elif target == TEMPERATURE_UNIT:
                     if value in self.temperature_unit_map:
-                        self._attr_temperature_unit = self.temperature_unit_map[value]
+                        setattr(self, TEMPERATURE_UNIT_ATTR, self.temperature_unit_map[value])
                         if min_temp := self.get_temperature_limit(self.min_temperature_map):
                             self._attr_min_temp = min_temp
                         if max_temp := self.get_temperature_limit(self.max_temperature_map):
@@ -203,7 +206,7 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
                 else:
                     if value == self.unknown_values[status]:
                         value = None
-                    setattr(self, f"_attr_{target}", value)
+                    setattr(self, native_attr(WaterHeaterEntity, target), value)
 
         if self._attr_supported_features & WaterHeaterEntityFeature.ON_OFF:
             if not self.is_on:
@@ -212,8 +215,9 @@ class ConnectLifeWaterHeater(ConnectLifeEntity, WaterHeaterEntity):
                 self._attr_current_operation = STATE_ON
 
     def get_temperature_limit(self, temperature_map: dict[str, int]) -> int | None:
-        if temperature_map and self._attr_temperature_unit in temperature_map:
-            return temperature_map[self._attr_temperature_unit]
+        unit = getattr(self, TEMPERATURE_UNIT_ATTR)
+        if temperature_map and unit in temperature_map:
+            return temperature_map[unit]
         else:
             return None
 

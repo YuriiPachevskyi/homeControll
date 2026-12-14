@@ -19,7 +19,7 @@ from .const import (
     OFFLINE_STATE,
 )
 from .coordinator import ConnectLifeCoordinator
-from .dictionaries import Dictionaries, Property
+from .device_mappings import DeviceMappings, Property
 from .entity import ConnectLifeEntity
 from connectlife.appliance import ConnectLifeAppliance
 from .utils import climate_bound_properties, device_target_overrides, has_platform
@@ -36,15 +36,15 @@ async def async_setup_entry(
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
     devices = config_entry.options.get(CONF_DEVICES, {})
     for appliance in coordinator.data.values():
-        dictionary = Dictionaries.get_dictionary(appliance)
+        mapping = DeviceMappings.get_mapping(appliance)
         overrides = device_target_overrides(config_entry, appliance.device_id)
-        climate_bound = climate_bound_properties(appliance, dictionary, overrides)
+        climate_bound = climate_bound_properties(appliance, mapping, overrides)
         async_add_entities(
             ConnectLifeBinaryStatusSensor(
-                coordinator, appliance, s, dictionary.properties[s]
+                coordinator, appliance, s, mapping.properties[s]
             )
             for s in appliance.status_list
-            if has_platform(Platform.BINARY_SENSOR, dictionary.properties[s])
+            if has_platform(Platform.BINARY_SENSOR, mapping.properties[s])
             and s not in climate_bound
         )
         if devices.get(appliance.device_id, {}).get(CONF_EXPOSE_OFFLINE_STATE, False):
@@ -61,23 +61,24 @@ class ConnectLifeBinaryStatusSensor(ConnectLifeEntity, BinarySensorEntity):
         coordinator: ConnectLifeCoordinator,
         appliance: ConnectLifeAppliance,
         status: str,
-        dd_entry: Property,
+        prop: Property,
     ):
         """Initialize the entity."""
         super().__init__(coordinator, appliance, status, Platform.BINARY_SENSOR)
         self.status = status
         self._unavailable_status = status
-        self._unavailable_value = dd_entry.unavailable
-        self.options = dd_entry.binary_sensor.options
+        self._unavailable_value = prop.unavailable
+        self._available_when = prop.available_when
+        self.options = prop.binary_sensor.options
         self.entity_description = BinarySensorEntityDescription(
             key=self._attr_unique_id,
-            entity_registry_visible_default=not dd_entry.hide,
-            entity_registry_enabled_default=not dd_entry.optional,
-            icon=dd_entry.icon,
+            entity_registry_visible_default=not prop.hide,
+            entity_registry_enabled_default=not prop.optional,
+            icon=prop.icon,
             name=status.replace("_", " "),
-            translation_key=self.to_translation_key(dd_entry.translation_key or status),
-            device_class=dd_entry.binary_sensor.device_class,
-            entity_category=dd_entry.entity_category,
+            translation_key=self.to_translation_key(prop.translation_key or status),
+            device_class=prop.binary_sensor.device_class,
+            entity_category=prop.entity_category,
         )
         self._refresh_state()
 

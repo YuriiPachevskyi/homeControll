@@ -60,7 +60,7 @@
         "description": "Znovu zadejte sv\u00e9 p\u0159ihla\u0161ovac\u00ed \u00fadaje k ConnectLife."
       },
       "reauth_oauth": {
-        "description": "Va\u0161e p\u0159ihl\u00e1\u0161en\u00ed ke ConnectLife vypr\u0161elo. P\u0159ihlaste se znovu na webu ConnectLife, kde m\u016f\u017eete tak\u00e9 p\u0159ijmout aktualizovan\u00e9 obchodn\u00ed podm\u00ednky.",
+        "description": "Va\u0161e p\u0159ihl\u00e1\u0161en\u00ed ke ConnectLife vypr\u0161elo. P\u0159ihlaste se znovu na webu ConnectLife, kde m\u016f\u017eete tak\u00e9 p\u0159ijmout aktualizovan\u00e9 obchodn\u00ed podm\u00ednky. Pokud p\u0159ihl\u00e1\u0161en\u00ed na webu nefunguje, zav\u0159ete toto okno a u polo\u017eky ConnectLife pou\u017eijte **\u22ee \u2192 P\u0159enastavit \u2192 Zadat u\u017eivatelsk\u00e9 jm\u00e9no a heslo**.",
         "title": "P\u0159ihl\u00e1sit se znovu"
       },
       "reconfigure": {
@@ -493,6 +493,81 @@
       },
       "anti_legionella_s": {
         "name": "Sterilizace"
+      },
+      "asko_washer_error_e0": {
+        "name": "E0 nespr\u00e1vn\u00e9 nastaven\u00ed"
+      },
+      "asko_washer_error_e1": {
+        "name": "E1 porucha teplotn\u00edho \u010didla"
+      },
+      "asko_washer_error_e10": {
+        "name": "E10 porucha \u010didla hladiny vody"
+      },
+      "asko_washer_error_e10_1": {
+        "name": "E10.1 porucha \u010didla hladiny vody"
+      },
+      "asko_washer_error_e11": {
+        "name": "E11 p\u0159ete\u010den\u00ed"
+      },
+      "asko_washer_error_e12": {
+        "name": "E12 porucha motoru"
+      },
+      "asko_washer_error_e13": {
+        "name": "E13 nevyv\u00e1\u017een\u00e1 n\u00e1pl\u0148"
+      },
+      "asko_washer_error_e2": {
+        "name": "E2 porucha dv\u00ed\u0159ek"
+      },
+      "asko_washer_error_e22": {
+        "name": "E22 dv\u00ed\u0159ka nelze zamknout"
+      },
+      "asko_washer_error_e22_1": {
+        "name": "E22.1 dv\u00ed\u0159ka nelze zamknout"
+      },
+      "asko_washer_error_e23": {
+        "name": "E23 dv\u00ed\u0159ka nelze odemknout"
+      },
+      "asko_washer_error_e23_1": {
+        "name": "E23.1 dv\u00ed\u0159ka nelze odemknout"
+      },
+      "asko_washer_error_e24": {
+        "name": "E24 porucha z\u00e1mku dv\u00ed\u0159ek"
+      },
+      "asko_washer_error_e26": {
+        "name": "E26 p\u0159ekro\u010den proud z\u00e1mku dv\u00ed\u0159ek"
+      },
+      "asko_washer_error_e3": {
+        "name": "E3 porucha napou\u0161t\u011bn\u00ed vody"
+      },
+      "asko_washer_error_e36": {
+        "name": "E36 porucha komunikace mezi ovl\u00e1dac\u00edm panelem a PMCU"
+      },
+      "asko_washer_error_e37": {
+        "name": "E37 nekompatibiln\u00ed software ovl\u00e1dac\u00edho panelu a PMCU"
+      },
+      "asko_washer_error_e40": {
+        "name": "E40 nap\u00e1jec\u00ed nap\u011bt\u00ed mimo rozsah"
+      },
+      "asko_washer_error_e48": {
+        "name": "E48 porucha s\u00ed\u0165ov\u00e9ho p\u0159ipojen\u00ed"
+      },
+      "asko_washer_error_e6": {
+        "name": "E6 porucha oh\u0159evu vody"
+      },
+      "asko_washer_error_e7": {
+        "name": "E7 porucha vypou\u0161t\u011bn\u00ed"
+      },
+      "asko_washer_error_e7_1": {
+        "name": "E7.1 sn\u00ed\u017een\u00fd odtok"
+      },
+      "asko_washer_error_e7_2": {
+        "name": "E7.2 p\u0159\u00edli\u0161 mnoho prac\u00edho prost\u0159edku"
+      },
+      "asko_washer_error_e9": {
+        "name": "E9 zji\u0161t\u011bn \u00fanik vody"
+      },
+      "asko_washer_error_e9_1": {
+        "name": "E9.1 zji\u0161t\u011bn \u00fanik vody"
       },
       "auto_boost": {
         "name": "Automatick\u00e9 pos\u00edlen\u00ed"
@@ -1121,9 +1196,6 @@
       "grill_plate_status": {
         "name": "Stav grilovac\u00ed desky"
       },
-      "hard_pairing_status": {
-        "name": "Stav pevn\u00e9ho p\u00e1rov\u00e1n\u00ed"
-      },
       "hardpairingstatus": {
         "name": "Stav pevn\u00e9ho p\u00e1rov\u00e1n\u00ed"
       },
@@ -1145,14 +1217,14 @@
       "ice_make_room_alarm": {
         "name": "Alarm prostoru v\u00fdroby ledu"
       },
+      "ice_making_b_switch_status": {
+        "name": "Stav p\u0159ep\u00edna\u010de v\u00fdroby ledu B"
+      },
       "ice_making_machine_failure": {
         "name": "Porucha stroje na v\u00fdrobu ledu"
       },
       "ice_making_normal_status": {
         "name": "Norm\u00e1ln\u00ed stav v\u00fdroby ledu"
-      },
-      "ice_making_state": {
-        "name": "Stav v\u00fdroby ledu"
       },
       "ice_making_stop_status": {
         "name": "Stav zastaven\u00ed v\u00fdroby ledu"
@@ -1268,6 +1340,9 @@
       "preheat": {
         "name": "P\u0159edeh\u0159ev"
       },
+      "programoptionanticrease": {
+        "name": "Proti zma\u010dk\u00e1n\u00ed"
+      },
       "quiet_mode_status": {
         "name": "Stav tich\u00e9ho re\u017eimu"
       },
@@ -1360,9 +1435,6 @@
       },
       "selected_program_anticrease_status": {
         "name": "Proti zma\u010dk\u00e1n\u00ed"
-      },
-      "selected_program_auto_door_open_function": {
-        "name": "Funkce automatick\u00e9ho otev\u0159en\u00ed dve\u0159\u00ed vybran\u00e9ho programu"
       },
       "selected_program_disinfection": {
         "name": "Dezinfekce"
@@ -2078,6 +2150,8 @@
               "low": "N\u00edzko",
               "mid_high": "St\u0159edn\u011b vysoko",
               "mid_low": "St\u0159edn\u011b n\u00edzko",
+              "position_1": "Poloha 1",
+              "position_2": "Poloha 2",
               "swing": "V\u00fdkyv",
               "top": "Naho\u0159e"
             }
@@ -2133,26 +2207,17 @@
       "charcoal_filter_surplus_time": {
         "name": "\u010cas uhl\u00edkov\u00e9ho filtru"
       },
+      "delay_start_set_time": {
+        "name": "Nastaven\u00fd \u010das zpo\u017ed\u011bn\u00e9ho startu"
+      },
       "delayendtime": {
         "name": "\u010cas ukon\u010den\u00ed zpo\u017ed\u011bn\u00ed"
       },
       "delayendtime_hour": {
         "name": "Hodina ukon\u010den\u00ed zpo\u017ed\u011bn\u00ed"
       },
-      "freeze_max_temperature": {
-        "name": "Maxim\u00e1ln\u00ed teplota mrazni\u010dky"
-      },
-      "freeze_min_temperature": {
-        "name": "Minim\u00e1ln\u00ed teplota mrazni\u010dky"
-      },
       "freeze_temperature": {
         "name": "Teplota mrazni\u010dky"
-      },
-      "gratin_from_below_functionset_time_in_seconds": {
-        "name": "Doba nastaven\u00ed funkce gratinov\u00e1n\u00ed zespodu"
-      },
-      "gratin_function_set_time_in_seconds": {
-        "name": "Doba nastaven\u00ed funkce gratinov\u00e1n\u00ed"
       },
       "greasefiltersetlifetimeinhours": {
         "name": "\u017divotnost tukov\u00e9ho filtru"
@@ -2172,12 +2237,6 @@
       "programtimesstartdelayhours": {
         "name": "Zpo\u017ed\u011bn\u00ed startu"
       },
-      "refrigerator_max_temperature": {
-        "name": "Maxim\u00e1ln\u00ed teplota chladni\u010dky"
-      },
-      "refrigerator_min_temperature": {
-        "name": "Minim\u00e1ln\u00ed teplota chladni\u010dky"
-      },
       "refrigerator_temperature": {
         "name": "Teplota chladni\u010dky"
       },
@@ -2193,12 +2252,6 @@
       "ts_c1_water": {
         "name": "Po\u017eadovan\u00e1 v\u00fdstupn\u00ed teplota"
       },
-      "variation_max_temperature": {
-        "name": "Maxim\u00e1ln\u00ed teplota variabiln\u00edho prostoru"
-      },
-      "variation_min_temperature": {
-        "name": "Minim\u00e1ln\u00ed teplota variabiln\u00edho prostoru"
-      },
       "variation_temperature": {
         "name": "Teplota variabiln\u00edho prostoru"
       },
@@ -2213,25 +2266,6 @@
       }
     },
     "select": {
-      "actions": {
-        "name": "Akce",
-        "state": {
-          "add_duration": "P\u0159idat dobu",
-          "add_gratin": "P\u0159idat gratin",
-          "cancel": "Zru\u0161it",
-          "direct_steam": "P\u0159\u00edm\u00e1 p\u00e1ra",
-          "none": "\u017d\u00e1dn\u00fd",
-          "pause": "Pozastavit",
-          "production_test": "V\u00fdrobn\u00ed test",
-          "program_continue": "Pokra\u010dovat programu",
-          "reset_programs_to_default": "Obnovit v\u00fdchoz\u00ed programy",
-          "start": "Spustit",
-          "steam_shot": "Parn\u00ed st\u0159ela",
-          "steamer_water_tank_door_open": "Otev\u0159\u00edt dv\u00ed\u0159ka vodn\u00ed n\u00e1dr\u017ee parn\u00edku",
-          "stop": "Zastavit",
-          "stop_finish": "Zastavit a dokon\u010dit"
-        }
-      },
       "ads_dirtiness_setting_status": {
         "name": "Zne\u010di\u0161t\u011bn\u00ed",
         "state": {
@@ -2421,6 +2455,7 @@
           "none": "\u017d\u00e1dn\u00fd",
           "off": "Vypnuto",
           "pre-ironing": "P\u0159ed \u017eehlen\u00edm",
+          "ready_to_wear": "P\u0159ipraveno k no\u0161en\u00ed",
           "wardrobe": "Do \u0161atn\u00edku"
         }
       },
@@ -2584,6 +2619,7 @@
           "duvet": "P\u0159ikr\u00fdvka",
           "eco": "Eko",
           "eco_40_60": "Eko 40-60",
+          "full_load": "Pln\u00e1 n\u00e1pl\u0148",
           "full_load_49": "Pln\u00e1 n\u00e1pl\u0148 49",
           "full_load_59": "Pln\u00e1 n\u00e1pl\u0148 59",
           "hand_wash": "Ru\u010dn\u00ed pran\u00ed",
@@ -2619,15 +2655,19 @@
           "activewear": "Sportovn\u00ed oble\u010den\u00ed",
           "airtech": "AirTech",
           "allergy_safe": "Proti alergen\u016fm",
+          "anti_allergy_cotton": "Antialergick\u00fd bavlna",
+          "anti_allergy_synthetic": "Antialergick\u00fd syntetika",
           "auto": "Auto",
           "baby_care": "P\u00e9\u010de o miminko",
           "bedding": "Povle\u010den\u00ed",
           "bleaching": "B\u011blen\u00ed",
           "clean": "\u010ci\u0161t\u011bn\u00ed",
           "color": "Barevn\u00e9",
+          "cotton": "Bavlna",
           "crystal_glass": "K\u0159i\u0161\u0165\u00e1lov\u00e9 sklo",
           "curtains": "Z\u00e1clony",
           "dark_clothes": "Tmav\u00e9 pr\u00e1dlo",
+          "delicates": "Jemn\u00e9",
           "down_feathers": "Pe\u0159\u00ed",
           "draining": "Vypou\u0161t\u011bn\u00ed",
           "drum_clean": "\u010ci\u0161t\u011bn\u00ed bubnu",
@@ -2638,6 +2678,7 @@
           "fabric_care": "P\u00e9\u010de o textil",
           "glass": "Sklo",
           "hygiene": "Hygiena",
+          "impregnation": "Impregnace",
           "intensive": "Intenzivn\u00ed",
           "intensive_59_32": "Intenzivn\u00ed 59'/32'",
           "jeans": "D\u017e\u00edny",
@@ -2652,6 +2693,7 @@
           "normal_wash": "B\u011b\u017en\u00e9 pran\u00ed",
           "odor_control": "Kontrola z\u00e1pachu",
           "one_hour": "Jedna hodina",
+          "outerwear": "Svrchn\u00ed od\u011bvy",
           "pet_hair_removal": "Odstra\u0148ov\u00e1n\u00ed chlup\u016f",
           "pets": "Dom\u00e1c\u00ed mazl\u00ed\u010dci",
           "pillow": "Pol\u0161t\u00e1\u0159",
@@ -2659,6 +2701,7 @@
           "plush_toys": "Ply\u0161ov\u00e9 hra\u010dky",
           "power_39": "V\u00fdkon 39",
           "preheated": "P\u0159edeh\u0159\u00e1t\u00ed",
+          "quick_intensive": "Rychl\u00fd intenzivn\u00ed",
           "quick_pro": "Rychl\u00fd pro",
           "rinse_and_hold": "M\u00e1ch\u00e1n\u00ed a podr\u017een\u00ed",
           "rinsing_softening": "M\u00e1ch\u00e1n\u00ed a zm\u011bk\u010den\u00ed",
@@ -2667,8 +2710,10 @@
           "shoes": "Obuv",
           "speed_14": "Rychl\u00fd 14",
           "speed_20": "Rychlost 20",
+          "spinning": "Odst\u0159e\u010fov\u00e1n\u00ed",
           "spinning_draining": "Odst\u0159ed\u011bn\u00ed a vypou\u0161t\u011bn\u00ed",
           "sportswear": "Sportovn\u00ed oble\u010den\u00ed",
+          "stain_program": "Program na skvrny",
           "steam_refresh": "Osv\u011b\u017een\u00ed p\u00e1rou",
           "swimwear": "Plavky",
           "tights_stockings": "Pun\u010dochy",
@@ -2696,7 +2741,6 @@
           "intensive": "Intenzivn\u00ed",
           "night": "No\u010dn\u00ed",
           "normal": "Norm\u00e1ln\u00ed",
-          "not_available": "Nen\u00ed k dispozici",
           "speed": "Rychlostn\u00ed",
           "uv": "UV"
         }
@@ -3036,7 +3080,6 @@
           "2_h_30_min": "02:30",
           "30_min": "00:30",
           "45_min": "00:45",
-          "not_available": "Nen\u00ed k dispozici",
           "not_set": "Nenastaveno"
         }
       },
@@ -3116,9 +3159,6 @@
       }
     },
     "sensor": {
-      "actions": {
-        "name": "Akce"
-      },
       "activemodelightbrightness": {
         "name": "Jas sv\u011btla aktivn\u00edho re\u017eimu"
       },
@@ -3127,6 +3167,13 @@
       },
       "activemodemotorlevel": {
         "name": "\u00darove\u0148 motoru aktivn\u00edho re\u017eimu"
+      },
+      "actualoperatingstate": {
+        "name": "Provozn\u00ed stav",
+        "state": {
+          "idle": "Ne\u010dinn\u00fd",
+          "running": "V provozu"
+        }
       },
       "adapttech_setting": {
         "name": "Nastaven\u00ed AdaptTech"
@@ -3593,6 +3640,7 @@
           "program_selected": "Program vybr\u00e1n",
           "rinsing": "M\u00e1ch\u00e1n\u00ed",
           "running": "B\u011b\u017e\u00ed",
+          "softening": "Aviv\u00e1\u017e",
           "spinning": "Odst\u0159edov\u00e1n\u00ed",
           "ventilating": "V\u011btr\u00e1n\u00ed",
           "wash": "Pran\u00ed",
@@ -3615,7 +3663,17 @@
         "name": "Aktu\u00e1ln\u00ed f\u00e1ze prac\u00edho programu 2"
       },
       "current_washing_program_phase_status": {
-        "name": "Stav aktu\u00e1ln\u00ed f\u00e1ze prac\u00edho programu"
+        "name": "Stav aktu\u00e1ln\u00ed f\u00e1ze prac\u00edho programu",
+        "state": {
+          "anti_crease": "Proti zma\u010dk\u00e1n\u00ed",
+          "cooling_down": "Ochlazov\u00e1n\u00ed",
+          "delay": "Zpo\u017ed\u011bn\u00ed",
+          "final_spin": "Z\u00e1v\u011bre\u010dn\u00e9 odst\u0159e\u010fov\u00e1n\u00ed",
+          "idle": "Ne\u010dinn\u00fd",
+          "rinsing": "M\u00e1ch\u00e1n\u00ed",
+          "spinning": "Odst\u0159edov\u00e1n\u00ed",
+          "wash": "Pran\u00ed"
+        }
       },
       "current_water_level": {
         "name": "Aktu\u00e1ln\u00ed hladina vody"
@@ -3661,6 +3719,9 @@
       },
       "custard_room": {
         "name": "M\u00edstnost pro custard"
+      },
+      "cycles_until_next_cleaning": {
+        "name": "Cykly do p\u0159\u00ed\u0161t\u00edho \u010di\u0161t\u011bn\u00ed"
       },
       "d1_program_id": {
         "name": "ID programu D1"
@@ -3749,9 +3810,6 @@
       },
       "delay_start_remaining_time_in_minutes": {
         "name": "Zb\u00fdvaj\u00edc\u00ed \u010das do startu zpo\u017ed\u011bn\u00ed (min)"
-      },
-      "delay_start_set_time": {
-        "name": "Nastaven\u00fd \u010das zpo\u017ed\u011bn\u00e9ho startu"
       },
       "delay_time_hour_min": {
         "name": "Zpo\u017ed\u011bn\u00ed hodina/minuta"
@@ -4081,7 +4139,12 @@
         "name": "P\u0159\u00edznak re\u017eimu su\u0161en\u00ed"
       },
       "drymodel": {
-        "name": "Re\u017eim su\u0161en\u00ed"
+        "name": "Re\u017eim su\u0161en\u00ed",
+        "state": {
+          "dry": "Su\u0161en\u00ed",
+          "wash": "Pran\u00ed",
+          "wash_and_dry": "Pran\u00ed a su\u0161en\u00ed"
+        }
       },
       "dryopen_defaultspinspeed": {
         "name": "V\u00fdchoz\u00ed rychlost odst\u0159ed\u011bn\u00ed pro su\u0161en\u00ed",
@@ -4121,9 +4184,6 @@
       },
       "emptywatertank": {
         "name": "Pr\u00e1zdn\u00e1 vodn\u00ed n\u00e1dr\u017e"
-      },
-      "energy": {
-        "name": "Energie"
       },
       "energy_consumption_in_running_program": {
         "name": "Spot\u0159eba energie v b\u011b\u017e\u00edc\u00edm programu"
@@ -4452,6 +4512,9 @@
       "error_read_out_3_status": {
         "name": "Stav chyby 3"
       },
+      "etwi": {
+        "name": "Sekund\u00e1rn\u00ed teplota"
+      },
       "extra_soft": {
         "name": "Extra jemn\u00e9"
       },
@@ -4734,6 +4797,12 @@
       },
       "global_timer_remaining_time_in_minutes": {
         "name": "Zb\u00fdvaj\u00edc\u00ed \u010das hlavn\u00edho \u010dasova\u010de"
+      },
+      "gratin_from_below_functionset_time_in_seconds": {
+        "name": "Doba nastaven\u00ed funkce gratinov\u00e1n\u00ed zespodu"
+      },
+      "gratin_function_set_time_in_seconds": {
+        "name": "Doba nastaven\u00ed funkce gratinov\u00e1n\u00ed"
       },
       "gratin_total_allowed_time_in_minutes": {
         "name": "Celkov\u00fd povolen\u00fd \u010das gratinov\u00e1n\u00ed"
@@ -5254,6 +5323,12 @@
       "oven_temperature": {
         "name": "Teplota trouby"
       },
+      "oven_temperature_unit": {
+        "name": "Jednotka teploty trouby",
+        "state": {
+          "celsius": "Celsia"
+        }
+      },
       "oven_usage_value_alarm_limit": {
         "name": "Limit alarmu pou\u017e\u00edv\u00e1n\u00ed trouby"
       },
@@ -5346,6 +5421,9 @@
       },
       "program_end_to_shutdown_time_in_minutes": {
         "name": "Doba od konce programu do vypnut\u00ed"
+      },
+      "program_energy_estimate": {
+        "name": "Odhad energie programu"
       },
       "program_settingsdefault": {
         "name": "V\u00fdchoz\u00ed nastaven\u00ed programu"
@@ -8356,7 +8434,7 @@
         "name": "Max. rychlost pra\u010dky"
       },
       "washing_program_kg": {
-        "name": "Hmotnost prac\u00edho programu"
+        "name": "Maxim\u00e1ln\u00ed n\u00e1pl\u0148 programu"
       },
       "washingtime": {
         "name": "Doba pran\u00ed"
@@ -8545,6 +8623,9 @@
       "water_tank_level": {
         "name": "Hladina vodn\u00ed n\u00e1dr\u017ee"
       },
+      "water_tank_level_status": {
+        "name": "Stav hladiny vodn\u00ed n\u00e1dr\u017ee"
+      },
       "waterlevel": {
         "name": "Hladina vody"
       },
@@ -8721,9 +8802,6 @@
       "autodose": {
         "name": "Automatick\u00e9 d\u00e1vkov\u00e1n\u00ed"
       },
-      "automatic_ice_making": {
-        "name": "Automatick\u00e1 v\u00fdroba ledu"
-      },
       "autotubclean": {
         "name": "Automatick\u00e9 \u010di\u0161t\u011bn\u00ed bubnu"
       },
@@ -8769,6 +8847,9 @@
       "controldid19": {
         "name": "Tich\u00fd re\u017eim"
       },
+      "controldid29": {
+        "name": "Boost tepl\u00e9 vody"
+      },
       "crisp_function_status": {
         "name": "Stav funkce Crisp"
       },
@@ -8811,6 +8892,9 @@
       "fota_cmd": {
         "name": "Aktualizace firmwaru"
       },
+      "gentle": {
+        "name": "\u0160etrn\u00e9"
+      },
       "greasefilterstatus": {
         "name": "\u010casova\u010d tukov\u00e9ho filtru"
       },
@@ -8828,9 +8912,6 @@
       },
       "holiday_mode": {
         "name": "Pr\u00e1zdninov\u00fd re\u017eim"
-      },
-      "ice_making_b_switch_status": {
-        "name": "Stav p\u0159ep\u00edna\u010de v\u00fdroby ledu B"
       },
       "ice_making_state": {
         "name": "Stav v\u00fdroby ledu"
@@ -8874,9 +8955,6 @@
       "prewash": {
         "name": "P\u0159edp\u00edrka"
       },
-      "programoptionanticrease": {
-        "name": "Proti zma\u010dk\u00e1n\u00ed"
-      },
       "proximitysensorsetavalibility": {
         "name": "P\u0159ibli\u017eovac\u00ed senzor dostupn\u00fd"
       },
@@ -8887,10 +8965,13 @@
         "name": "Sabatn\u00ed re\u017eim"
       },
       "save_mode": {
-        "name": "\u00dasporn\u00fd re\u017eim"
+        "name": "Eko re\u017eim"
       },
       "selected_program_anticrease_status": {
         "name": "Proti zma\u010dk\u00e1n\u00ed"
+      },
+      "selected_program_auto_door_open_function": {
+        "name": "Automatick\u00e9 otev\u00edr\u00e1n\u00ed dve\u0159\u00ed"
       },
       "selected_program_entry_steam_status": {
         "name": "Vstup p\u00e1ry"
@@ -8911,10 +8992,7 @@
         "name": "P\u00e1rov\u00e1n\u00ed relace"
       },
       "sf_mode": {
-        "name": "SF re\u017eim"
-      },
-      "sf_sr_mutex_mode": {
-        "name": "Re\u017eim mutex SF/SR"
+        "name": "Super freeze"
       },
       "showmeasuredtemperature": {
         "name": "Zobrazit nam\u011b\u0159enou teplotu"
@@ -8932,7 +9010,7 @@
         "name": "Zvuk"
       },
       "sr_mode": {
-        "name": "SR re\u017eim"
+        "name": "Super cool"
       },
       "standby_mode_status": {
         "name": "Pohotovostn\u00ed re\u017eim"
@@ -9043,6 +9121,9 @@
     "command_rejected": {
       "message": "Za\u0159\u00edzen\u00ed v aktu\u00e1ln\u00edm stavu tento p\u0159\u00edkaz nep\u0159ij\u00edm\u00e1"
     },
+    "device_not_available": {
+      "message": "Za\u0159\u00edzen\u00ed {device} nen\u00ed dostupn\u00e9"
+    },
     "terms_not_accepted": {
       "message": "Aktualizovan\u00e9 obchodn\u00ed podm\u00ednky ConnectLife je nutn\u00e9 p\u0159ijmout v aplikaci ConnectLife"
     }
@@ -9151,7 +9232,11 @@
       },
       "init": {
         "data": {
-          "device": "Vyberte za\u0159\u00edzen\u00ed"
+          "device": "Vyberte za\u0159\u00edzen\u00ed",
+          "push": "Push aktualizace"
+        },
+        "data_description": {
+          "push": "Z\u00edsk\u00e1v\u00e1 zm\u011bny z ConnectLife b\u011bhem n\u011bkolika sekund m\u00edsto dotazov\u00e1n\u00ed ka\u017edou minutu. B\u011bhem p\u0159ipojen\u00ed se integrace nav\u00edc dotazuje ka\u017ed\u00fdch 15 minut. Vypn\u011bte, pokud aktualizace p\u0159estanou p\u0159ich\u00e1zet nebo se objev\u00ed probl\u00e9my s p\u0159ipojen\u00edm; integrace se pak dotazuje ka\u017edou minutu."
         },
         "description": "Nakonfigurujte za\u0159\u00edzen\u00ed."
       }

@@ -39,6 +39,7 @@ from .const import (
     CONF_DEVICES,
     CONF_DEVELOPMENT_MODE,
     CONF_DISABLE_BEEP,
+    CONF_PUSH,
     CONF_EXPOSE_OFFLINE_STATE,
     CONF_SOURCE_ID,
     CONF_TARGET_OVERRIDES,
@@ -47,7 +48,7 @@ from .const import (
     DOMAIN,
     OVERRIDE_AUTO,
 )
-from .dictionaries import Dictionaries
+from .device_mappings import DeviceMappings
 from .oauth import ConnectLifeOAuth2Implementation
 from .terms import clear_terms_retry_throttle
 from .utils import contested_climate_targets
@@ -427,16 +428,21 @@ class OptionsFlowHandler(OptionsFlowWithReload):
     """
 
     _device_id: str | None = None
+    _push: bool | None = None
+    _beep_supported: bool | None = None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         # The devices come from the coordinator, which only exists once the entry is set up.
         if self.config_entry.state is not ConfigEntryState.LOADED:
             return self.async_abort(reason="not_loaded")
 
-        # Select device to configure
+        # Push updates, and the device to configure, if any
         if user_input is not None:
-            self._device_id = user_input["device"]
-            return await self.async_step_configure_device()
+            self._push = user_input[CONF_PUSH]
+            if device_id := user_input.get("device"):
+                self._device_id = device_id
+                return await self.async_step_configure_device()
+            return self.async_create_entry(title="", data={**self.config_entry.options, CONF_PUSH: self._push})
 
         coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
         devices = {
@@ -446,6 +452,7 @@ class OptionsFlowHandler(OptionsFlowWithReload):
 
         schema = vol.Schema(
             {
+                vol.Optional(CONF_PUSH, default=self.config_entry.options.get(CONF_PUSH, True)): bool,
                 vol.Optional("device"): vol.In(devices),
             }
         )
@@ -460,7 +467,7 @@ class OptionsFlowHandler(OptionsFlowWithReload):
         coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
         appliance = coordinator.data.get(self._device_id)
         contested = (
-            contested_climate_targets(appliance, Dictionaries.get_dictionary(appliance))
+            contested_climate_targets(appliance, DeviceMappings.get_mapping(appliance))
             if appliance
             else {}
         )
@@ -468,20 +475,23 @@ class OptionsFlowHandler(OptionsFlowWithReload):
         # Configure the device
         if user_input is not None:
             data = self.config_entry.options.copy()
+            if self._push is not None:
+                data[CONF_PUSH] = self._push
             data[CONF_DEVICES] = data[CONF_DEVICES].copy() if CONF_DEVICES in data else {}
             overrides = {
                 target: user_input[self._override_key(target)]
                 for target in contested
                 if user_input.get(self._override_key(target), OVERRIDE_AUTO) != OVERRIDE_AUTO
             }
+            disable_beep = user_input.get(CONF_DISABLE_BEEP, False)
             device_options: dict[str, Any] = {
-                CONF_DISABLE_BEEP: user_input[CONF_DISABLE_BEEP],
+                CONF_DISABLE_BEEP: disable_beep,
                 CONF_EXPOSE_OFFLINE_STATE: user_input[CONF_EXPOSE_OFFLINE_STATE],
             }
             if overrides:
                 device_options[CONF_TARGET_OVERRIDES] = overrides
             data[CONF_DEVICES][self._device_id] = device_options
-            if not user_input[CONF_DISABLE_BEEP]:
+            if not disable_beep:
                 ir.async_delete_issue(self.hass, DOMAIN, f"unsupported_beep.{self._device_id}")
             return self.async_create_entry(title="", data=data)
 
@@ -490,10 +500,12 @@ class OptionsFlowHandler(OptionsFlowWithReload):
         disable_beep = device.get(CONF_DISABLE_BEEP, False)
         expose_offline_state = device.get(CONF_EXPOSE_OFFLINE_STATE, False)
         current_overrides = device.get(CONF_TARGET_OVERRIDES, {})
-        schema_dict: dict[Any, Any] = {
-            vol.Optional(CONF_DISABLE_BEEP, default=disable_beep): bool,
-            vol.Optional(CONF_EXPOSE_OFFLINE_STATE, default=expose_offline_state): bool,
-        }
+        if self._beep_supported is None:
+            self._beep_supported = await self._is_beep_supported(coordinator, appliance)
+        schema_dict: dict[Any, Any] = {}
+        if self._beep_supported:
+            schema_dict[vol.Optional(CONF_DISABLE_BEEP, default=disable_beep)] = bool
+        schema_dict[vol.Optional(CONF_EXPOSE_OFFLINE_STATE, default=expose_offline_state)] = bool
         for target, properties in contested.items():
             default = current_overrides.get(target, OVERRIDE_AUTO)
             if default not in properties:
@@ -507,6 +519,23 @@ class OptionsFlowHandler(OptionsFlowWithReload):
             data_schema=vol.Schema(schema_dict),
             description_placeholders={"device_name": device_name},
         )
+
+    @staticmethod
+    async def _is_beep_supported(coordinator: Any, appliance: Any) -> bool:
+        """False when the device's static data says it has no buzzer control (#915).
+
+        Such devices accept t_beep but ignore it. Shows the option when the static data
+        can't be read.
+        """
+        if appliance is None:
+            return True
+        try:
+            static_data = await coordinator.api.query_static_data(appliance.puid)
+        except Exception as err:  # pylint: disable=broad-except
+            _LOGGER.debug("Could not read static data for %s: %s", appliance.device_nickname, err)
+            return True
+        data = static_data.get("data") if isinstance(static_data, dict) else None
+        return not (isinstance(data, dict) and str(data.get("buzzer_switch")) == "0")
 
     @staticmethod
     def _override_key(target: str) -> str:

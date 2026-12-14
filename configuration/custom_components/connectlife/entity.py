@@ -22,7 +22,7 @@ from .const import (
     SW_VERSION_PROPERTY,
 )
 from .coordinator import ConnectLifeCoordinator
-from .dictionaries import Dictionaries
+from .device_mappings import DeviceMappings, available_when_met
 
 _LOGGER = logging.getLogger(__name__)
 DISABLE_BEEP_FAILURE_THRESHOLD = 3
@@ -64,6 +64,7 @@ class ConnectLifeEntity(CoordinatorEntity[ConnectLifeCoordinator]):
     _expose_offline_state = False
     _unavailable_status: str | None = None
     _unavailable_value: int | None = None
+    _available_when: dict[str, list[int]] = {}
 
     def __init__(
             self,
@@ -83,8 +84,8 @@ class ConnectLifeEntity(CoordinatorEntity[ConnectLifeCoordinator]):
         # mapping file; the type/feature codes stay visible in hw_version.
         model = appliance.device_feature_name
         if model and _contains_cjk(model):
-            dictionary = Dictionaries.get_dictionary(appliance)
-            model = dictionary.device_type_name or f'ConnectLife {appliance.device_type_code}'
+            mapping = DeviceMappings.get_mapping(appliance)
+            model = mapping.device_type_name or f'ConnectLife {appliance.device_type_code}'
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, appliance.device_id)},
             model=model,
@@ -117,7 +118,9 @@ class ConnectLifeEntity(CoordinatorEntity[ConnectLifeCoordinator]):
         #    of going unavailable;
         #  - the current value does not match the per-property `unavailable`
         #    sentinel (which marks the entity unavailable at runtime rather
-        #    than skipping it at creation time).
+        #    than skipping it at creation time);
+        #  - the device state meets the property's `available_when` conditions
+        #    (e.g. a switch the device only accepts while it's on).
         return (
             super().available
             and self.device_id in self.coordinator.data
@@ -126,6 +129,9 @@ class ConnectLifeEntity(CoordinatorEntity[ConnectLifeCoordinator]):
                 or self.coordinator.data[self.device_id].offline_state == 1
             )
             and not self._is_value_unavailable()
+            and available_when_met(
+                self.coordinator.data[self.device_id].status_list, self._available_when
+            )
         )
 
     def _is_value_unavailable(self) -> bool:
@@ -167,11 +173,17 @@ class ConnectLifeEntity(CoordinatorEntity[ConnectLifeCoordinator]):
         # Send along the current values of the properties the mapping includes,
         # e.g. options a program start needs. Copy, so a stored mapping keeps unchanged.
         if appliance := self.coordinator.data.get(self.device_id):
-            included = Dictionaries.get_dictionary(appliance).included_values(
-                command, appliance.status_list, include
+            mapping = DeviceMappings.get_mapping(appliance)
+            local_values = self.coordinator.local_values.get(self.device_id, {})
+            included = mapping.included_values(
+                command, {**appliance.status_list, **local_values}, include
             )
             if included:
                 command = {**command, **included}
+            # Fixed properties some writes need in the same command, e.g. a flag that arms a delay.
+            extra = mapping.extra_values(command)
+            if extra:
+                command = {**command, **extra}
         try:
             if self._disable_beep:
                 # Copy, so callers passing a stored mapping (e.g. a preset) keep it unchanged.
@@ -201,21 +213,24 @@ class ConnectLifeEntity(CoordinatorEntity[ConnectLifeCoordinator]):
                     self._disable_beep_failure_count += 1
                     if self._disable_beep_failure_count >= DISABLE_BEEP_FAILURE_THRESHOLD:
                         self._disable_beep = False
-                        ir.async_create_issue(
-                            self.coordinator.hass,
-                            DOMAIN,
-                            f"unsupported_beep.{self.device_id}",
-                            is_fixable=True,
-                            severity=ir.IssueSeverity.WARNING,
-                            translation_key="unsupported_beep",
-                            translation_placeholders={
-                                "device_name": self.nickname or "",
-                            },
-                            data={
-                                "entry_id": self.coordinator.config_entry.entry_id,
-                                "device_id": self.device_id,
-                            },
-                        )
+                        # The HA device ID, not the ConnectLife one: issue IDs show up in diagnostics.
+                        ha_device_id = self.registry_entry.device_id if self.registry_entry else None
+                        if ha_device_id:
+                            ir.async_create_issue(
+                                self.coordinator.hass,
+                                DOMAIN,
+                                f"unsupported_beep.{ha_device_id}",
+                                is_fixable=True,
+                                severity=ir.IssueSeverity.WARNING,
+                                translation_key="unsupported_beep",
+                                translation_placeholders={
+                                    "device_name": self.nickname or "",
+                                },
+                                data={
+                                    "entry_id": self.coordinator.config_entry.entry_id,
+                                    "device_id": self.device_id,
+                                },
+                            )
             else:
                 await self.coordinator.async_update_device(self.device_id, command, properties)
         except LifeConnectError as api_error:

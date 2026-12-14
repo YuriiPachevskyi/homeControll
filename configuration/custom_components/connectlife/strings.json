@@ -60,7 +60,7 @@
         "description": "Please re-enter your ConnectLife credentials."
       },
       "reauth_oauth": {
-        "description": "Your ConnectLife sign-in has expired. Sign in again on the ConnectLife website, where you can also accept updated Terms & Conditions.",
+        "description": "Your ConnectLife sign-in has expired. Sign in again on the ConnectLife website, where you can also accept updated Terms & Conditions. If website sign-in doesn't work, close this and use **\u22ee \u2192 Reconfigure \u2192 Enter username and password** on the ConnectLife entry instead.",
         "title": "Sign in again"
       },
       "reconfigure": {
@@ -493,6 +493,81 @@
       },
       "anti_legionella_s": {
         "name": "Sterilization"
+      },
+      "asko_washer_error_e0": {
+        "name": "E0 incorrect settings"
+      },
+      "asko_washer_error_e1": {
+        "name": "E1 temperature sensor fault"
+      },
+      "asko_washer_error_e10": {
+        "name": "E10 water level sensor fault"
+      },
+      "asko_washer_error_e10_1": {
+        "name": "E10.1 water level sensor fault"
+      },
+      "asko_washer_error_e11": {
+        "name": "E11 overflow"
+      },
+      "asko_washer_error_e12": {
+        "name": "E12 motor fault"
+      },
+      "asko_washer_error_e13": {
+        "name": "E13 unbalanced load"
+      },
+      "asko_washer_error_e2": {
+        "name": "E2 door fault"
+      },
+      "asko_washer_error_e22": {
+        "name": "E22 door cannot be locked"
+      },
+      "asko_washer_error_e22_1": {
+        "name": "E22.1 door cannot be locked"
+      },
+      "asko_washer_error_e23": {
+        "name": "E23 door cannot be unlocked"
+      },
+      "asko_washer_error_e23_1": {
+        "name": "E23.1 door cannot be unlocked"
+      },
+      "asko_washer_error_e24": {
+        "name": "E24 door lock fault"
+      },
+      "asko_washer_error_e26": {
+        "name": "E26 door lock current exceeded"
+      },
+      "asko_washer_error_e3": {
+        "name": "E3 water filling fault"
+      },
+      "asko_washer_error_e36": {
+        "name": "E36 UI and PMCU communication fault"
+      },
+      "asko_washer_error_e37": {
+        "name": "E37 incompatible UI and PMCU software"
+      },
+      "asko_washer_error_e40": {
+        "name": "E40 supply voltage out of range"
+      },
+      "asko_washer_error_e48": {
+        "name": "E48 network connection fault"
+      },
+      "asko_washer_error_e6": {
+        "name": "E6 water heating fault"
+      },
+      "asko_washer_error_e7": {
+        "name": "E7 drain fault"
+      },
+      "asko_washer_error_e7_1": {
+        "name": "E7.1 reduced drain flow"
+      },
+      "asko_washer_error_e7_2": {
+        "name": "E7.2 too much detergent"
+      },
+      "asko_washer_error_e9": {
+        "name": "E9 water leak detected"
+      },
+      "asko_washer_error_e9_1": {
+        "name": "E9.1 water leak detected"
       },
       "auto_boost": {
         "name": "Auto boost"
@@ -1121,9 +1196,6 @@
       "grill_plate_status": {
         "name": "Grill plate status"
       },
-      "hard_pairing_status": {
-        "name": "Hard pairing status"
-      },
       "hardpairingstatus": {
         "name": "Hard pairing status"
       },
@@ -1145,14 +1217,14 @@
       "ice_make_room_alarm": {
         "name": "Ice maker room alarm"
       },
+      "ice_making_b_switch_status": {
+        "name": "Ice making B switch status"
+      },
       "ice_making_machine_failure": {
         "name": "Ice making machine failure"
       },
       "ice_making_normal_status": {
         "name": "Ice making normal status"
-      },
-      "ice_making_state": {
-        "name": "Ice making state"
       },
       "ice_making_stop_status": {
         "name": "Ice making stop status"
@@ -1268,6 +1340,9 @@
       "preheat": {
         "name": "Preheat"
       },
+      "programoptionanticrease": {
+        "name": "Anti-crease"
+      },
       "quiet_mode_status": {
         "name": "Quiet mode status"
       },
@@ -1360,9 +1435,6 @@
       },
       "selected_program_anticrease_status": {
         "name": "Anti-crease"
-      },
-      "selected_program_auto_door_open_function": {
-        "name": "Selected program auto door open"
       },
       "selected_program_disinfection": {
         "name": "Disinfection"
@@ -2078,6 +2150,8 @@
               "low": "Low",
               "mid_high": "Mid-High",
               "mid_low": "Mid-Low",
+              "position_1": "Position 1",
+              "position_2": "Position 2",
               "swing": "Swing",
               "top": "Top"
             }
@@ -2133,26 +2207,17 @@
       "charcoal_filter_surplus_time": {
         "name": "Charcoal filter time"
       },
+      "delay_start_set_time": {
+        "name": "Delay start set time"
+      },
       "delayendtime": {
         "name": "Delay end time"
       },
       "delayendtime_hour": {
         "name": "Delay end time hour"
       },
-      "freeze_max_temperature": {
-        "name": "Freezer max temperature"
-      },
-      "freeze_min_temperature": {
-        "name": "Freezer min temperature"
-      },
       "freeze_temperature": {
         "name": "Freezer temperature"
-      },
-      "gratin_from_below_functionset_time_in_seconds": {
-        "name": "Gratin from below function set time"
-      },
-      "gratin_function_set_time_in_seconds": {
-        "name": "Gratin function set time"
       },
       "greasefiltersetlifetimeinhours": {
         "name": "Grease filter lifetime"
@@ -2172,17 +2237,14 @@
       "programtimesstartdelayhours": {
         "name": "Start delay"
       },
-      "refrigerator_max_temperature": {
-        "name": "Refrigerator max temperature"
-      },
-      "refrigerator_min_temperature": {
-        "name": "Refrigerator min temperature"
-      },
       "refrigerator_temperature": {
         "name": "Refrigerator temperature"
       },
       "selected_program_timedry_set_duration": {
         "name": "Time dry duration"
+      },
+      "set_delaystart_delayend_remaining_time_in_minutes": {
+        "name": "Delay start/end time"
       },
       "t_fanspeedcv": {
         "name": "Variable fan speed"
@@ -2192,12 +2254,6 @@
       },
       "ts_c1_water": {
         "name": "Outlet temperature setpoint"
-      },
-      "variation_max_temperature": {
-        "name": "Variation max temperature"
-      },
-      "variation_min_temperature": {
-        "name": "Variation min temperature"
       },
       "variation_temperature": {
         "name": "Variation temperature"
@@ -2213,25 +2269,6 @@
       }
     },
     "select": {
-      "actions": {
-        "name": "Actions",
-        "state": {
-          "add_duration": "Add duration",
-          "add_gratin": "Add gratin",
-          "cancel": "Cancel",
-          "direct_steam": "Direct steam",
-          "none": "None",
-          "pause": "Pause",
-          "production_test": "Production test",
-          "program_continue": "Program continue",
-          "reset_programs_to_default": "Reset programs to default",
-          "start": "Start",
-          "steam_shot": "Steam shot",
-          "steamer_water_tank_door_open": "Open steamer water tank door",
-          "stop": "Stop",
-          "stop_finish": "Stop finish"
-        }
-      },
       "ads_dirtiness_setting_status": {
         "name": "Dirtiness",
         "state": {
@@ -2421,6 +2458,7 @@
           "none": "None",
           "off": "Off",
           "pre-ironing": "Pre-ironing",
+          "ready_to_wear": "Ready to wear",
           "wardrobe": "Wardrobe"
         }
       },
@@ -2584,6 +2622,7 @@
           "duvet": "Duvet",
           "eco": "Eco",
           "eco_40_60": "Eco 40-60",
+          "full_load": "Full load",
           "full_load_49": "Full load 49",
           "full_load_59": "Full load 59",
           "hand_wash": "Hand wash",
@@ -2619,15 +2658,19 @@
           "activewear": "Activewear",
           "airtech": "AirTech",
           "allergy_safe": "Allergy safe",
+          "anti_allergy_cotton": "Anti-allergy cotton",
+          "anti_allergy_synthetic": "Anti-allergy synthetic",
           "auto": "Auto",
           "baby_care": "Baby care",
           "bedding": "Bedding",
           "bleaching": "Bleaching",
           "clean": "Clean",
           "color": "Color",
+          "cotton": "Cotton",
           "crystal_glass": "Crystal glass",
           "curtains": "Curtains",
           "dark_clothes": "Dark clothes",
+          "delicates": "Delicates",
           "down_feathers": "Down feathers",
           "draining": "Draining",
           "drum_clean": "Drum clean",
@@ -2638,6 +2681,7 @@
           "fabric_care": "Fabric care",
           "glass": "Glass",
           "hygiene": "Hygiene",
+          "impregnation": "Impregnation",
           "intensive": "Intensive",
           "intensive_59_32": "Intensive 59'/32'",
           "jeans": "Jeans",
@@ -2652,6 +2696,7 @@
           "normal_wash": "Normal wash",
           "odor_control": "Odor control",
           "one_hour": "One hour",
+          "outerwear": "Outerwear",
           "pet_hair_removal": "Pet hair removal",
           "pets": "Pets",
           "pillow": "Pillow",
@@ -2659,6 +2704,7 @@
           "plush_toys": "Plush toys",
           "power_39": "Power 39",
           "preheated": "Preheated",
+          "quick_intensive": "Quick intensive",
           "quick_pro": "Quick pro",
           "rinse_and_hold": "Rinse and hold",
           "rinsing_softening": "Rinsing & Softening",
@@ -2667,8 +2713,10 @@
           "shoes": "Shoes",
           "speed_14": "Speed 14",
           "speed_20": "Speed 20",
+          "spinning": "Spinning",
           "spinning_draining": "Spinning & Draining",
           "sportswear": "Sportswear",
+          "stain_program": "Stain program",
           "steam_refresh": "Steam refresh",
           "swimwear": "Swimwear",
           "tights_stockings": "Tights/Stockings",
@@ -2696,7 +2744,6 @@
           "intensive": "Intensive",
           "night": "Night",
           "normal": "Normal",
-          "not_available": "Not available",
           "speed": "Speed",
           "uv": "UV"
         }
@@ -3036,7 +3083,6 @@
           "2_h_30_min": "02:30",
           "30_min": "00:30",
           "45_min": "00:45",
-          "not_available": "Not available",
           "not_set": "Not set"
         }
       },
@@ -3116,9 +3162,6 @@
       }
     },
     "sensor": {
-      "actions": {
-        "name": "Actions"
-      },
       "activemodelightbrightness": {
         "name": "Active mode light brightness"
       },
@@ -3127,6 +3170,13 @@
       },
       "activemodemotorlevel": {
         "name": "Active mode motor level"
+      },
+      "actualoperatingstate": {
+        "name": "Operating state",
+        "state": {
+          "idle": "Idle",
+          "running": "Running"
+        }
       },
       "adapttech_setting": {
         "name": "Adapt tech setting"
@@ -3593,6 +3643,7 @@
           "program_selected": "Program selected",
           "rinsing": "Rinsing",
           "running": "Running",
+          "softening": "Softening",
           "spinning": "Spinning",
           "ventilating": "Ventilating",
           "wash": "Wash",
@@ -3615,7 +3666,17 @@
         "name": "Current washing program phase 2"
       },
       "current_washing_program_phase_status": {
-        "name": "Current washing program phase status"
+        "name": "Current washing program phase status",
+        "state": {
+          "anti_crease": "Anti crease",
+          "cooling_down": "Cooling down",
+          "delay": "Delay",
+          "final_spin": "Final spin",
+          "idle": "Idle",
+          "rinsing": "Rinsing",
+          "spinning": "Spinning",
+          "wash": "Wash"
+        }
       },
       "current_water_level": {
         "name": "Current water level"
@@ -3661,6 +3722,9 @@
       },
       "custard_room": {
         "name": "Custard room"
+      },
+      "cycles_until_next_cleaning": {
+        "name": "Cycles until next cleaning"
       },
       "d1_program_id": {
         "name": "D 1 program ID"
@@ -3749,9 +3813,6 @@
       },
       "delay_start_remaining_time_in_minutes": {
         "name": "Delay start remaining time"
-      },
-      "delay_start_set_time": {
-        "name": "Delay start set time"
       },
       "delay_time_hour_min": {
         "name": "Delay time hour min"
@@ -3990,6 +4051,39 @@
       "dry_time": {
         "name": "Dry time"
       },
+      "dryer_error_code": {
+        "name": "Error code",
+        "state": {
+          "error_1": "Door lock fault (1)",
+          "error_10": "Steam generator: add water (10)",
+          "error_11": "Humidity sensor fault (11)",
+          "error_12": "Water container full (12)",
+          "error_14": "Module communication fault (14)",
+          "error_15": "Motor fault (15)",
+          "error_16": "IPM temperature fault (16)",
+          "error_17": "Motor fault (17)",
+          "error_18": "Supply voltage fault (18)",
+          "error_19": "Motor fault (19)",
+          "error_2": "Compressor fault (2)",
+          "error_20": "Frequency converter fault (20)",
+          "error_21": "Frequency converter fault (21)",
+          "error_22": "Fan fault (22)",
+          "error_23": "Fan fault (23)",
+          "error_24": "Fan fault (24)",
+          "error_25": "Fan fault (25)",
+          "error_26": "Fan fault (26)",
+          "error_27": "Module communication fault (27)",
+          "error_28": "Auxiliary temperature sensor fault (28)",
+          "error_3": "Drain pump fault (3)",
+          "error_4": "Compressor exhaust sensor fault (4)",
+          "error_5": "Return air temperature sensor fault (5)",
+          "error_6": "Module communication fault (6)",
+          "error_7": "Main control EEPROM fault (7)",
+          "error_8": "Water container full (8)",
+          "error_9": "Steam generator: add water (9)",
+          "none": "None"
+        }
+      },
       "dryfilterremindflag": {
         "name": "Dry filter remind flag"
       },
@@ -4081,7 +4175,12 @@
         "name": "Dry mode flag"
       },
       "drymodel": {
-        "name": "Dry model"
+        "name": "Dry model",
+        "state": {
+          "dry": "Dry",
+          "wash": "Wash",
+          "wash_and_dry": "Wash and dry"
+        }
       },
       "dryopen_defaultspinspeed": {
         "name": "Dry open default spin speed",
@@ -4121,9 +4220,6 @@
       },
       "emptywatertank": {
         "name": "Empty water tank"
-      },
-      "energy": {
-        "name": "Energy"
       },
       "energy_consumption_in_running_program": {
         "name": "Energy consumption in running program"
@@ -4401,20 +4497,34 @@
       "error_code": {
         "name": "Error code",
         "state": {
+          "detergent_drawer_open": "Detergent drawer open",
           "error_f01": "F01 - Water inflow fault",
           "error_f03": "F03 - Water drain fault",
           "error_f04": "F04 - Electronic module fault",
           "error_f05": "F05 - Electronic module fault",
           "error_f06": "F06 - Electronic module fault",
           "error_f07": "F07 - Electronic module fault",
+          "error_f08": "F08 - Motor fault",
+          "error_f09": "F09 - Supply voltage fault",
+          "error_f10": "F10 - Motor fault",
+          "error_f11": "F11 - Frequency converter fault",
+          "error_f12": "F12 - Frequency converter fault",
           "error_f13": "F13 - Door lock fault",
           "error_f14": "F14 - Door unlock fault",
           "error_f15": "F15 - Abnormal drying",
           "error_f16": "F16 - Abnormal drying",
           "error_f17": "F17 - Abnormal drying",
           "error_f18": "F18 - Abnormal drying",
+          "error_f21": "F21 - Module communication fault",
+          "error_f22": "F22 - Module communication fault",
           "error_f23": "F23 - Electronic module fault",
           "error_f24": "F24 - Water level overflow",
+          "fan_fault_180": "Fan fault (180)",
+          "fan_fault_181": "Fan fault (181)",
+          "fan_fault_182": "Fan fault (182)",
+          "fan_fault_183": "Fan fault (183)",
+          "fan_fault_184": "Fan fault (184)",
+          "fan_fault_185": "Fan fault (185)",
           "none": "None",
           "unbalance_alarm": "Unbalance alarm"
         }
@@ -4451,6 +4561,9 @@
       },
       "error_read_out_3_status": {
         "name": "Error read out 3 status"
+      },
+      "etwi": {
+        "name": "Secondary temperature"
       },
       "extra_soft": {
         "name": "Extra soft"
@@ -4734,6 +4847,12 @@
       },
       "global_timer_remaining_time_in_minutes": {
         "name": "Global timer remaining time"
+      },
+      "gratin_from_below_functionset_time_in_seconds": {
+        "name": "Gratin from below function set time"
+      },
+      "gratin_function_set_time_in_seconds": {
+        "name": "Gratin function set time"
       },
       "gratin_total_allowed_time_in_minutes": {
         "name": "Gratin total allowed time"
@@ -5254,6 +5373,12 @@
       "oven_temperature": {
         "name": "Oven temperature"
       },
+      "oven_temperature_unit": {
+        "name": "Oven temperature unit",
+        "state": {
+          "celsius": "Celsius"
+        }
+      },
       "oven_usage_value_alarm_limit": {
         "name": "Oven usage value alarm limit"
       },
@@ -5346,6 +5471,9 @@
       },
       "program_end_to_shutdown_time_in_minutes": {
         "name": "Program end to shutdown time"
+      },
+      "program_energy_estimate": {
+        "name": "Program energy estimate"
       },
       "program_settingsdefault": {
         "name": "Program settings default"
@@ -8109,7 +8237,7 @@
         "name": "Temperature 9 default main wash time"
       },
       "temperature_default_defaultmainwashtime": {
-        "name": "Temperature default main wash time"
+        "name": "Main wash time at default temperature"
       },
       "temperature_reached_notification_setting": {
         "name": "Temperature reached notification setting"
@@ -8356,7 +8484,7 @@
         "name": "Washing machine type max speed"
       },
       "washing_program_kg": {
-        "name": "Washing program weight"
+        "name": "Program max load"
       },
       "washingtime": {
         "name": "Washing time"
@@ -8545,6 +8673,9 @@
       "water_tank_level": {
         "name": "Water tank level"
       },
+      "water_tank_level_status": {
+        "name": "Water tank level status"
+      },
       "waterlevel": {
         "name": "Water level"
       },
@@ -8721,9 +8852,6 @@
       "autodose": {
         "name": "Auto-dose"
       },
-      "automatic_ice_making": {
-        "name": "Automatic ice making"
-      },
       "autotubclean": {
         "name": "Auto tub clean"
       },
@@ -8769,6 +8897,9 @@
       "controldid19": {
         "name": "Silent mode"
       },
+      "controldid29": {
+        "name": "DHW boost"
+      },
       "crisp_function_status": {
         "name": "Crisp function status"
       },
@@ -8811,6 +8942,9 @@
       "fota_cmd": {
         "name": "Firmware update"
       },
+      "gentle": {
+        "name": "Gentle"
+      },
       "greasefilterstatus": {
         "name": "Grease filter timer"
       },
@@ -8828,9 +8962,6 @@
       },
       "holiday_mode": {
         "name": "Holiday mode"
-      },
-      "ice_making_b_switch_status": {
-        "name": "Ice making B switch status"
       },
       "ice_making_state": {
         "name": "Ice making state"
@@ -8874,9 +9005,6 @@
       "prewash": {
         "name": "Prewash"
       },
-      "programoptionanticrease": {
-        "name": "Anti-crease"
-      },
       "proximitysensorsetavalibility": {
         "name": "Proximity sensor available"
       },
@@ -8887,10 +9015,13 @@
         "name": "Sabbath mode"
       },
       "save_mode": {
-        "name": "Save mode"
+        "name": "Eco mode"
       },
       "selected_program_anticrease_status": {
         "name": "Anti-crease"
+      },
+      "selected_program_auto_door_open_function": {
+        "name": "Auto door open"
       },
       "selected_program_entry_steam_status": {
         "name": "Entry steam"
@@ -8911,10 +9042,7 @@
         "name": "Session pairing"
       },
       "sf_mode": {
-        "name": "SF mode"
-      },
-      "sf_sr_mutex_mode": {
-        "name": "SF SR mutex mode"
+        "name": "Super freeze"
       },
       "showmeasuredtemperature": {
         "name": "Show measured temperature"
@@ -8932,7 +9060,7 @@
         "name": "Sound"
       },
       "sr_mode": {
-        "name": "SR mode"
+        "name": "Super cool"
       },
       "standby_mode_status": {
         "name": "Standby mode"
@@ -9043,6 +9171,9 @@
     "command_rejected": {
       "message": "The device doesn't accept this command in its current state"
     },
+    "device_not_available": {
+      "message": "{device} is not available"
+    },
     "terms_not_accepted": {
       "message": "Updated ConnectLife Terms & Conditions must be accepted in the ConnectLife app"
     }
@@ -9151,9 +9282,13 @@
       },
       "init": {
         "data": {
-          "device": "Select device"
+          "device": "Select device",
+          "push": "Push updates"
         },
-        "description": "Configure a device."
+        "data_description": {
+          "push": "Get changes from ConnectLife within seconds, instead of polling every minute. While connected, the integration also polls every 15 minutes. Turn off if updates stop arriving or you see connection problems; the integration then polls every minute."
+        },
+        "description": "Configure push updates, or select a device to configure."
       }
     }
   },

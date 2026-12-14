@@ -1,0 +1,1381 @@
+# Refrigerator
+device_type_name: Refrigerator
+statistics:
+  source: energy_consumption_curve
+  daily_energy_kwh: true
+properties:
+  - property: AIR_FRESHNESS
+    optional: true
+  - property: Kettle_overflow_alarm
+    optional: true
+  - property: ODOR_SENSOR_FAULT_FLAG
+    optional: true
+  - property: ODOR_SENSOR_NO_DISTURB_MODE_STATUS
+    optional: true
+  - property: ODOR_SENSOR_SENSITIVITY
+    optional: true
+  - property: ODOR_SENSOR_SWITHC_STATUS
+    optional: true
+  - property: STERI_PURI_CYCLE_FLAG
+    optional: true
+  - property: ai_energy_mode_switch
+    optional: true
+  - property: alarm_key
+    optional: true
+  - property: alarm_sound_volume
+    optional: true
+  - property: ali_wifi_fault_flag
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: automatic_ice_making
+    # Read-only; models that control the ice maker use ice_making_state with SET_ICE_SWITCH.
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: camera_state
+    optional: true
+  - property: charcoal_filter_expiration_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: charcoal_filter_surplus_time
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: charcoal_filter_time_reset
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: child_lock_open_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: child_lock_open_door_sound_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: child_lock_switch_exist
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: child_lock_switch_status
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: clean_mode_switch_status
+    optional: true
+  - property: commodity_inspection
+    optional: true
+  - property: compressor_condition
+    optional: true
+  - property: compressor_frequency
+    optional: true
+    sensor:
+      device_class: frequency
+      unit: Hz
+      state_class: measurement
+  - property: compressor_operating_max_frequency
+    optional: true
+  - property: compressor_operating_min_frequency
+    optional: true
+  - property: condensation_fan_failure_status
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: control_failure_status
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: cool_c
+    optional: true
+  - property: cool_f
+    optional: true
+  - property: cool_fan_speed
+    optional: true
+  - property: cool_r
+    optional: true
+  - property: custard_room
+    optional: true
+  - property: daily_energy_consumption
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      state_class: total_increasing
+      device_class: energy
+      unit: kWh
+  - property: date_display_format_status
+    optional: true
+  - property: date_format_status
+    optional: true
+  - property: date_time_format_day_state
+    optional: true
+  - property: date_time_format_month_state
+    optional: true
+  - property: date_time_format_year_state
+    optional: true
+  - property: dbd_clean_mode
+    optional: true
+  - property: debacilli_mode
+    optional: true
+  - property: display_panel_ronshen
+    optional: true
+  - property: displayboard_brand
+    optional: true
+  - property: displayboard_key_setting
+    optional: true
+  - property: displayboard_type
+    optional: true
+  - property: displayboard_version
+    optional: true
+  - property: door_close_light_status
+    optional: true
+  - property: door_close_ui_display_status
+    optional: true
+  - property: door_num_four_color
+    optional: true
+  - property: door_num_one_color
+    optional: true
+  - property: door_num_three_color
+    optional: true
+  - property: door_num_two_color
+    optional: true
+  - property: door_open_light_status
+    optional: true
+  - property: door_open_ui_display_status
+    optional: true
+  - property: electric_current
+    optional: true
+    sensor:
+      state_class: measurement
+  - property: electric_energy_one_tenths_value
+    optional: true
+  - property: electric_energy_percentile_thousands_value
+    optional: true
+  - property: envi_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: environment_humidity
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: environment_real_temperature
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: existing_fuzzy_mode
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: existing_holiday_mode
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: existing_lock_fresh_mode
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: existing_save_mode
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: existing_sf_mode
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: existing_sr_mode
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: fast_store_mode_exist
+    optional: true
+  - property: fast_store_mode_status
+    optional: true
+  - property: filter_alarm_time
+    optional: true
+  - property: filter_state
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      unit: "%"
+  - property: free_defrosting_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: free_evap_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: free_fan_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: free_key
+    optional: true
+  - property: free_room
+    optional: true
+  - property: free_room_open
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: door
+      options:
+        0: false
+        1: true
+  - property: free_room_open_2
+    optional: true
+  - property: free_room_over_temp_alarm_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: free_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: freeri_fan_speed
+    optional: true
+  - property: freeze_door_open_time
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: duration
+      unit: s
+  - property: freeze_drawer_room_temp
+    optional: true
+  - property: freeze_fan_speed
+    optional: true
+  - property: freeze_max_temperature
+    # Setpoint limit reported by the fridge; fixed per model.
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: freeze_min_temperature
+    # Setpoint limit reported by the fridge; fixed per model.
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: freeze_poweroff_ad
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: freeze_poweron_ad
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: freeze_real_temperature
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: freeze_sensor_real_temperature
+    hide: true
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: freeze_temperature
+    number:
+      device_class: temperature
+      unit: °C
+      min_value: -30
+      max_value: -5
+      command:
+        name: SET_FREEZE_TEMPERATURE
+  - property: freezing_powerdown_temp_alarm
+    optional: true
+  - property: frize_temp_2_degree_above_starting_point
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: heat
+      options:
+        0: false
+        1: true
+  - property: frost_state
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: froze_convert_to_refri_switch_status
+    optional: true
+  - property: fruit_vegetables_temperature
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: fuzzy_mode
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: gold_water_supply_mode
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: high_humidity
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: high_temperature
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: holiday_mode
+    entity_category: config
+    switch:
+      command:
+        name: SET_HOLIDAY_MODE
+  - property: human_on_off_status
+    optional: true
+  - property: human_sense_light_status
+    optional: true
+  - property: human_sense_ui_display_state
+    optional: true
+  - property: human_sensor_switch_exist
+    optional: true
+  - property: humanbody_sensor_switch_status
+    optional: true
+  - property: humdy_test_switch_state
+    optional: true
+  - property: humidity sensor_failure
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: humidity_sensor_failure
+    optional: true
+  - property: ice_machine_actual_temp
+    optional: true
+  - property: ice_make_room_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: ice_make_room_switch
+    optional: true
+  - property: ice_maker_wash_state
+    optional: true
+  - property: ice_making_b_switch_status
+    # Read-only (writes are rejected on 026-1b0522z0308j).
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: ice_making_fast_status
+    optional: true
+  - property: ice_making_full_status
+    optional: true
+  - property: ice_making_machine_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: ice_making_normal_status
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: ice_making_state
+    # The ice maker on/off; written with SET_ICE_SWITCH (verified on 026-1b0522z0308j and 026-1b0628z0049j).
+    entity_category: config
+    switch:
+      device_class: switch
+      command:
+        name: SET_ICE_SWITCH
+  - property: ice_making_stop_status
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: ice_room_actual_temp
+    optional: true
+  - property: ice_sensor_failure_flag
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: ice_temperature_sensor_header_failure_flag
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: inlet_pipe_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: ion_preservation_switch
+    optional: true
+  - property: kettle_install_status
+    optional: true
+  - property: key_press_sound_volume
+    optional: true
+  - property: language_select
+    optional: true
+  - property: load_operation_status2
+    optional: true
+  - property: lock_fresh_mode
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: lock_key
+    optional: true
+  - property: low_humidity
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: low_temperature
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: low_wine_area_c_evaporator_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: low_wine_area_c_fan_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: low_wine_area_c_humdy_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: low_wine_area_c_temp_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: lumin_value_of_interior_light
+    optional: true
+  - property: mainboard_type
+    optional: true
+    entity_category: diagnostic
+  - property: mainboard_version
+    optional: true
+    entity_category: diagnostic
+  - property: market_mode_exist
+    optional: true
+  - property: measured_vibrations
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      state_class: measurement
+  - property: medium_humidity
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: medium_temperature
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: micro_water_supply_mode
+    optional: true
+  - property: mid_wine_area_b_evaporator_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: mid_wine_area_b_fan_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: mid_wine_area_b_humdy_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: mid_wine_area_b_temp_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: mode_key
+    optional: true
+  - property: model_type
+    optional: true
+  - property: monitor
+    optional: true
+  - property: monitor_set
+    optional: true
+  - property: monitor_set_act
+    optional: true
+  - property: night_mode_end_hour
+    optional: true
+  - property: night_mode_light_dark_level
+    optional: true
+  - property: night_mode_screen_dark_level
+    optional: true
+  - property: night_mode_start_hour
+    optional: true
+  - property: night_mode_start_min
+    optional: true
+  - property: normal_sound_size
+    optional: true
+  - property: not_active
+    optional: true
+  - property: open_freeze_door_alarm
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: open_refrigerator_door_alarm
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: open_the_door_alarm
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: open_variation_door_alarm
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: pairing
+    optional: true
+  - property: pairing_active
+    optional: true
+  - property: party_mode_switch_status
+    optional: true
+  - property: power_one_tenths_value
+    optional: true
+  - property: power_value
+    optional: true
+    sensor:
+      state_class: measurement
+  - property: power_voltage
+    optional: true
+    sensor:
+      device_class: voltage
+      unit: V
+      state_class: measurement
+  - property: quiet_mode_status
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: real_humidity
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: real_humidity_b
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: real_humidity_c
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      device_class: humidity
+      unit: "%"
+      state_class: measurement
+  - property: ref_light
+    optional: true
+  - property: refi_temp_2_degree_above_starting_point
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: heat
+      options:
+        0: false
+        1: true
+  - property: refr_defrosting_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refr_dry_wet_room_sens_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refr_evap_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refr_fan_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refr_key
+    optional: true
+  - property: refr_room
+    optional: true
+  - property: refr_room_open
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: door
+      options:
+        0: false
+        1: true
+  - property: refr_room_over_temp_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refr_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refr_var_room_sens_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_defrosting_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_door_open_time
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: duration
+      unit: s
+  - property: refrigerator_dry_wet_room_sens_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_evap_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_fan_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_freeze_swith
+    optional: true
+  - property: refrigerator_freeze_swith_state
+    optional: true
+  - property: refrigerator_key
+    optional: true
+  - property: refrigerator_max_temperature
+    # Setpoint limit reported by the fridge; fixed per model.
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: refrigerator_min_temperature
+    # Setpoint limit reported by the fridge; fixed per model.
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: refrigerator_poweroff_ad
+    optional: true
+  - property: refrigerator_poweron_ad
+    optional: true
+  - property: refrigerator_real_temperature
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: refrigerator_room
+    optional: true
+  - property: refrigerator_room_open
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: door
+      options:
+        0: false
+        1: true
+  - property: refrigerator_room_over_temp_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_sensor_real_temperature
+    hide: true
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: refrigerator_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: refrigerator_temperature
+    number:
+      device_class: temperature
+      unit: °C
+      min_value: 0
+      max_value: 9
+      command:
+        name: SET_REFRIGERATOR_TEMPERATURE
+  - property: refrigerator_var_room_sens_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: rgb_atmosphere_mode_b_value
+    optional: true
+  - property: rgb_atmosphere_mode_g_value
+    optional: true
+  - property: rgb_atmosphere_mode_r_value
+    optional: true
+  - property: rgb_function_mode_b_value
+    optional: true
+  - property: rgb_function_mode_g_value
+    optional: true
+  - property: rgb_function_mode_r_value
+    optional: true
+  - property: rgb_light_atmosphere_brightness
+    optional: true
+  - property: rgb_light_atmosphere_on_time
+    optional: true
+  - property: rgb_light_function_brightness
+    optional: true
+  - property: rgb_light_function_on_time
+    optional: true
+  - property: rgb_light_normal_brightness
+    optional: true
+  - property: rgb_light_normal_on_time
+    optional: true
+  - property: rgb_light_state
+    optional: true
+  - property: rgb_normal_mode_b_value
+    optional: true
+  - property: rgb_normal_mode_g_value
+    optional: true
+  - property: rgb_normal_mode_r_value
+    optional: true
+  - property: right_free_sensor_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: run_status_flag_5
+    optional: true
+  - property: running_status
+    optional: true
+    entity_category: diagnostic
+  - property: running_status3
+    optional: true
+  - property: rx_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: sabbath_mode_status
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: sabbath_mode_switch_status
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: save_mode
+    entity_category: config
+    switch:
+      command:
+        name: SET_SAVE_MODE
+  - property: screen_display_brightness
+    optional: true
+  - property: screen_display_lock
+    optional: true
+  - property: screen_to_clock_time
+    optional: true
+  - property: screen_to_standby_time
+    optional: true
+  - property: second_ice_maker_full_status
+    optional: true
+  - property: second_ice_maker_init_fault
+    optional: true
+  - property: second_ice_maker_sensor_fault
+    optional: true
+  - property: sensor_failure_status
+    optional: true
+  - property: sensor_failure_status2
+    optional: true
+  - property: sf_mode
+    entity_category: config
+    switch:
+      command:
+        name: SET_SF_MODE
+  - property: sf_sr_mutex_mode
+    optional: true
+  - property: shelf_light_a_state
+    optional: true
+  - property: shelf_light_atmosphere_brightness
+    optional: true
+  - property: shelf_light_atmosphere_mode_brightness
+    optional: true
+  - property: shelf_light_b_state
+    optional: true
+  - property: shelf_light_c_state
+    optional: true
+  - property: shelf_light_function_mode_brightness
+    optional: true
+  - property: shelf_light_function_on_time
+    optional: true
+  - property: shelf_light_normal_on_time
+    optional: true
+  - property: shopping_mode_switch_status
+    optional: true
+  - property: show_mode
+    optional: true
+  - property: special_space
+    optional: true
+  - property: sr_mode
+    entity_category: config
+    switch:
+      command:
+        name: SET_SR_MODE
+  - property: standby_mode_state
+    optional: true
+  - property: standby_mode_valid
+    optional: true
+  - property: status_fan_c_switch
+    optional: true
+  - property: status_fan_f_switch
+    optional: true
+  - property: status_fan_ln_switch
+    optional: true
+  - property: status_fan_r_switch
+    optional: true
+  - property: status_heater_c_switch
+    optional: true
+  - property: status_heater_f_switch
+    optional: true
+  - property: status_heater_r_switch
+    optional: true
+  - property: super_water_supply_mode
+    optional: true
+  - property: temp_auto_ctrl_mode_exist
+    optional: true
+  - property: temp_auto_ctrl_mode_state
+    optional: true
+  - property: temperature_room_judge
+    optional: true
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: temperature_unit
+    optional: true
+    entity_category: diagnostic
+    select:
+      options:
+        0: celsius
+        1: fahrenheit
+      command:
+        name: SET_TEMPERATURE_UNIT
+  - property: thaw_control_switch_status
+    optional: true
+  - property: thaw_finished_alarm
+    optional: true
+  - property: theme_color
+    optional: true
+  - property: tx_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: unfreeze_run_status
+    optional: true
+  - property: unfreeze_switch_status
+    optional: true
+  - property: unpair_all_users
+    optional: true
+  - property: up_wine_area_a_evaporator_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: up_wine_area_a_fan_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: up_wine_area_a_humdy_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: up_wine_area_a_temp_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: user_debacilli_mode
+    optional: true
+  - property: uv_steri_status
+    optional: true
+  - property: vacuum_on_off_status
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      options:
+        0: false
+        1: true
+  - property: var_room_open_2
+    optional: true
+  - property: var_room_over_temp_alarm
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: vari_evap_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: vari_fan_speed
+    optional: true
+  - property: vari_key
+    optional: true
+  - property: vari_room
+    optional: true
+  - property: vari_room_open
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: door
+      options:
+        0: false
+        1: true
+  - property: vari_temp_2_degree_above_starting_point
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: heat
+      options:
+        0: false
+        1: true
+  - property: vari_temp_sens_head_failure
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: variable_fan_failure_status
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: variable_heater_failure_status
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: variable_temperature_space
+    optional: true
+  - property: variation_door_open_time
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: duration
+      unit: s
+  - property: variation_max_temperature
+    # Setpoint limit reported by the fridge; fixed per model.
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: variation_min_temperature
+    # Setpoint limit reported by the fridge; fixed per model.
+    hide: true
+    entity_category: diagnostic
+    sensor:
+      read_only: true
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: variation_poweroff_ad
+    optional: true
+  - property: variation_poweron_ad
+    optional: true
+  - property: variation_real_temperature
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: variation_sensor_real_temperature
+    entity_category: diagnostic
+    sensor:
+      device_class: temperature
+      unit: °C
+      state_class: measurement
+  - property: variation_temperature
+    # MyFreshChoice / variable temperature room. Hidden, as fridges without one report -40.
+    # Range covers all known models (-18 or -20 to 5); feature mappings narrow it and show it.
+    hide: true
+    entity_category: diagnostic
+    number:
+      device_class: temperature
+      unit: °C
+      min_value: -20
+      max_value: 5
+      command:
+        name: SET_VARIATION_TEMPERATURE
+  - property: vibration_alarm
+    optional: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: vibration
+      options:
+        0: false
+        1: true
+  - property: vibration_sensor_fault
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: water_box_alarm_switch_state
+    optional: true
+  - property: water_box_lack_status
+    optional: true
+  - property: water_box_mode_status
+    optional: true
+  - property: water_fill_actual_temp
+    optional: true
+  - property: water_filter_surplus_time
+    optional: true
+  - property: water_filter_time_reset
+    optional: true
+  - property: water_heat_switch
+    optional: true
+  - property: water_tank_install_state
+    optional: true
+  - property: wet_and_dry_space
+    optional: true
+  - property: wifi_fault_flag
+    optional: true
+  - property: wifi_handshake_fault_flag
+    optional: true
+  - property: wifi_next_sendtime
+    optional: true
+  - property: wifi_rx_fault_flag
+    optional: true
+  - property: wifi_setting
+    optional: true
+  - property: wifi_tx_fault_flag
+    optional: true
+  - property: wild_vegetable_heat_switch
+    optional: true
+  - property: will_fresh_light_status
+    optional: true
+  - property: will_fress_light_exist
+    optional: true
+  - property: will_light_market_mode_state
+    optional: true
+  - property: will_light_mode_exist
+    optional: true
+  - property: will_light_mode_state
+    optional: true
+  - property: will_light_switch_state
+    optional: true
+  - property: wine_area_switch_status
+    optional: true
+  - property: wine_b_switch__area
+    optional: true
+  - property: wine_light
+    optional: true
+  - property: wine_sensor_failure_flag
+    hide: true
+    entity_category: diagnostic
+    binary_sensor:
+      device_class: problem
+      options:
+        0: false
+        1: true
+  - property: work_mode1
+    optional: true
+  - property: work_mode2
+    optional: true

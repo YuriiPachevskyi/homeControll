@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.config_entries import ConfigEntry
@@ -21,13 +22,17 @@ from .const import (
     AUTH_TYPE_OAUTH,
     CONF_AUTH_TYPE,
     CONF_DEVELOPMENT_MODE,
+    CONF_PUSH,
     CONF_TEST_SERVER_URL,
     CONF_TRIR,
+    DATA_PUSH_PHONE_CODE,
     DATA_STATE_CLASS_MIGRATION_DONE,
     DOMAIN,
 )
 from .coordinator import ConnectLifeCoordinator, ConnectLifeStatisticsCoordinator
-from .dictionaries import Dictionaries
+from .device_mappings import DeviceMappings
+from .migrations import async_migrate_qvalue_units
+from .push import PushListener
 from .oauth import ConnectLifeOAuth2Implementation, create_oauth_api
 from .services import async_setup_services
 from .statistics_sources import enabled_sensors
@@ -113,20 +118,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     has_statistics = any(
         enabled_sensors(d.statistics_source, d.statistics_sensors)
         for appliance in coordinator.data.values()
-        if (d := Dictionaries.get_dictionary(appliance))
+        if (d := DeviceMappings.get_mapping(appliance))
     )
     if has_statistics:
         statistics_coordinator = ConnectLifeStatisticsCoordinator(hass, api, coordinator)
         await statistics_coordinator.async_config_entry_first_refresh()
         hass.data[DOMAIN][f"{entry.entry_id}_statistics"] = statistics_coordinator
 
+    await async_migrate_qvalue_units(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await coordinator.cleanup_removed_entities()
+    coordinator.remove_old_issue_ids()
+    if entry.options.get(CONF_PUSH, True):
+        _start_push(hass, entry, coordinator)
     if not entry.data.get(DATA_STATE_CLASS_MIGRATION_DONE):
         await coordinator.update_orphaned_statistics_issue()
 
     return True
+
+def _start_push(hass: HomeAssistant, entry: ConfigEntry, coordinator: ConnectLifeCoordinator) -> None:
+    """Start push updates; the task is cancelled when the entry is unloaded."""
+    if not (phone_code := entry.data.get(DATA_PUSH_PHONE_CODE)):
+        phone_code = str(uuid.uuid4())
+        hass.config_entries.async_update_entry(entry, data={**entry.data, DATA_PUSH_PHONE_CODE: phone_code})
+    entry.async_create_background_task(
+        hass, PushListener(coordinator, phone_code).run(), f"{DOMAIN} push {entry.entry_id}"
+    )
+
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""

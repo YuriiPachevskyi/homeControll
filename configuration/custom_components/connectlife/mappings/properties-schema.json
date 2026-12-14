@@ -1,0 +1,834 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ConnectLifeDeviceMapping",
+  "$defs": {
+    "ConnectLifeDeviceMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "device_type_name": {
+          "type": "string",
+          "description": "Generic English device type name, e.g. Washing machine, used as the device model fallback for CJK market model names. Declared in the default device-type file; feature files may override it."
+        },
+        "statistics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source"],
+          "properties": {
+            "source": {
+              "enum": ["air_duct_energy", "energy_consumption_curve"],
+              "description": "Which cloud statistics endpoint to poll: air_duct_energy (air conditioners) or energy_consumption_curve (other appliances). Set on the base device-type file; omit the whole block for types with no statistics endpoint."
+            },
+            "daily_energy_kwh": {
+              "type": "boolean",
+              "description": "Set true to create the daily energy sensor."
+            },
+            "daily_water_consumption": {
+              "type": "boolean",
+              "description": "Set true to create the daily water consumption sensor (wet appliances)."
+            }
+          }
+        },
+        "climate": {
+          "$ref": "#/$defs/ClimateDevice"
+        },
+        "properties": {
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/$defs/Property"
+          }
+        },
+        "buttons": {
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/$defs/Button"
+          },
+          "description": "Device-level buttons for write-only commands. A feature override replaces the base list as a whole."
+        }
+      },
+      "title": "ConnectLife device mapping"
+    },
+    "ClimateDevice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "presets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Preset"
+          },
+          "description": "List of presets"
+        },
+        "precision": {
+          "enum": [0.1, 0.5, 1],
+          "description": "Display precision of current and target temperature. Defaults to 1, or 0.1 if the target temperature step is below 1."
+        },
+        "hvac_modes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HvacModeValues"
+          },
+          "description": "HVAC modes set by several properties, e.g. one on/off flag per mode. Used only if no property has target hvac_mode."
+        },
+        "fan_modes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FanModeValues"
+          },
+          "description": "Fan modes set by several properties, e.g. one on/off flag per speed. Used only if no property has target fan_mode."
+        }
+      }
+    },
+    "HvacModeValues": {
+      "type": "object",
+      "properties": {
+        "hvac_mode": {
+          "enum": ["auto", "cool", "dry", "fan_only", "heat", "heat_cool"]
+        }
+      },
+      "required": [
+        "hvac_mode"
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "HVAC mode and the device property values that select it."
+    },
+    "FanModeValues": {
+      "type": "object",
+      "properties": {
+        "fan_mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "fan_mode"
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Fan mode and the device property values that select it."
+    },
+    "Preset": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "preset"
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Map of device property names to integer values."
+    },
+    "Property": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "property": {
+          "title": "Property",
+          "description": "Property name",
+          "type": "string"
+        },
+        "combine": {
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/$defs/CombineSource"
+          },
+          "description": "Combine multiple source properties into a single sensor value. The combined value is the sum of each source value times its multiplier."
+        },
+        "include": {
+          "$ref": "#/$defs/Include",
+          "description": "Properties whose current values are sent along whenever this property is written, e.g. a setting the device resets when powered on. Each is written back with its own command name and adjust. Replaces the inherited value as a whole."
+        },
+        "binary_sensor": {
+          "$ref": "#/$defs/BinarySensor"
+        },
+        "climate": {
+          "$ref": "#/$defs/Climate"
+        },
+        "humidifier": {
+          "$ref": "#/$defs/Humidifier"
+        },
+        "number": {
+          "$ref": "#/$defs/Number"
+        },
+        "select": {
+          "$ref": "#/$defs/Select"
+        },
+        "sensor": {
+          "$ref": "#/$defs/Sensor"
+        },
+        "switch": {
+          "$ref": "#/$defs/Switch"
+        },
+        "water_heater": {
+          "$ref": "#/$defs/WaterHeater"
+        },
+        "icon": {
+          "type": ["string", "null"],
+          "title": "Icon",
+          "description": "Icon to use for the entity. Use null in a feature override to unset an icon set in the base.",
+          "examples": [
+            "mdi:alert",
+            "mdi:dishwash-alert"
+          ]
+        },
+        "hide": {
+          "type": "boolean",
+          "description": "If Home Assistant should initially hide the entity for this property.",
+          "default": false
+        },
+        "local": {
+          "type": "boolean",
+          "description": "Keep the value in Home Assistant instead of reading it from the device. The entity is created from the mapping, setting it sends nothing, and its value is sent along with commands that include it. Only on number.",
+          "default": false
+        },
+        "disable": {
+          "type": "boolean",
+          "description": "If Home Assistant should not create an entity for this property.",
+          "default": false
+        },
+        "optional": {
+          "type": "boolean",
+          "description": "If the entity should be registered as disabled by default. The user can enable it from the Home Assistant UI. Use for rarely-useful properties (e.g., per-slot error codes) to keep them discoverable without paying for them on every install.",
+          "default": false
+        },
+        "unavailable": {
+          "type": ["integer", "null"],
+          "description": "If the property has this value, it is not available on the device, and no entity is created."
+        },
+        "available_when": {
+          "$ref": "#/$defs/AvailableWhen",
+          "description": "Map of property name to allowed value or list of allowed values. The entity is only available when every listed property currently has an allowed value. Use for controls the device only accepts in some states, e.g. a switch that only works while the device is on. Replaces the inherited value as a whole."
+        },
+        "entity_category": {
+          "type": ["string", "null"],
+          "description": "https://developers.home-assistant.io/docs/core/entity/#registry-properties:~:text=automatic%20device%20registration.-,entity_category,-EntityCategory%20%7C%20None",
+          "enum": [
+            null,
+            "config",
+            "diagnostic"
+          ]
+        },
+        "translation_key": {
+          "type": ["string", "null"],
+          "title": "Translation key",
+          "description": "Custom translation key for the entity, overriding the default derived from the property name. Use to give an entity a device-specific name without renaming the API property. Must be lowercase.",
+          "pattern": "^[a-z0-9_]+$"
+        }
+      },
+      "required": [
+        "property"
+      ],
+      "title": "Property",
+      "description": "Defines a property for an appliance."
+    },
+    "Button": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Unique key for this button within the device. Used as the translation key, as part of the entity unique id, and as the merge identity when a feature override changes an inherited button.",
+          "examples": ["start", "stop", "pause"]
+        },
+        "icon": {
+          "type": ["string", "null"],
+          "description": "Icon for the button.",
+          "examples": ["mdi:play", "mdi:stop", "mdi:pause"]
+        },
+        "available_when": {
+          "$ref": "#/$defs/AvailableWhen",
+          "description": "Map of property name to allowed value or list of allowed values. The button is only available when every listed property currently has an allowed value. Use to gate buttons on the device state, e.g. a start button only while the device is idle. Replaces the inherited value as a whole."
+        },
+        "include": {
+          "$ref": "#/$defs/Include",
+          "description": "Properties whose current values are sent along with write, e.g. the selected program and its options for a start button. Each is written back with its own command name and adjust. Replaces the inherited value as a whole."
+        },
+        "write": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Map of property name to value to send when the button is pressed. Multiple entries are sent in a single request. Required for non-disabled buttons; replaces the inherited value as a whole."
+        },
+        "disable": {
+          "type": "boolean",
+          "description": "If true, suppress this button. Used in a feature override to remove a button inherited from the base — e.g. when a device variant doesn't support a particular action code.",
+          "default": false
+        }
+      },
+      "required": ["key"],
+      "title": "Button"
+    },
+    "BinarySensor": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "device_class": {
+          "$ref": "#/$defs/BinarySensorDeviceClass"
+        },
+        "options": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Map of integer to boolean. By default, 0 and 1 is mapped to off (as 0 often implies that the sensor is not available), and 1 to true."
+        }
+      },
+      "title": "BinarySensor"
+    },
+    "Command": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": ["string", "null"],
+          "description": "Use this property instead to change state."
+        },
+        "adjust": {
+          "type": ["integer", "null"],
+          "description": "When changing state, adjust the request value by substracting this value. Used when the command values are offset from the property values.",
+          "default": 0
+        },
+        "extra": {
+          "$ref": "#/$defs/CommandExtra"
+        }
+      },
+      "title": "Command"
+    },
+    "CommandExtra": {
+      "type": ["object", "null"],
+      "propertyNames": {
+        "pattern": "^(-?[0-9]+|default)$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
+      },
+      "description": "Properties to send along with a write, keyed by the written value (after adjust), or default for any other value. E.g. a flag that arms a delay when the delay is set and clears it when it is set to 0.",
+      "title": "CommandExtra"
+    },
+    "Climate": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/ClimateTarget"
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Tie-break when several properties map to the same climate target. The lowest-priority candidate the device actually exposes wins the target; the rest fall back to their per-property platform. Lower = preferred. Defaults to 100.",
+          "default": 100
+        },
+        "unknown_value": {
+          "$ref": "#/$defs/UnknownValue"
+        },
+        "max_value": {
+          "$ref": "#/$defs/IntegerOrTemperature"
+        },
+        "min_value": {
+          "$ref": "#/$defs/IntegerOrTemperature"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Target temperature step. Supported for target_temperature. Defaults to 1. If precision is not set, a step below 1 also shows temperatures with one decimal.",
+          "examples": [0.5]
+        },
+        "options": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of integer to string. Required for targets fan_mode, swing_mode, and temperature_unit."
+        }
+      }
+    },
+    "Humidifier": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/HumidifierTarget"
+        },
+        "min_value": {
+          "type": ["integer", "null"]
+        },
+        "max_value": {
+          "type": ["integer", "null"]
+        },
+        "device_class": {
+          "$ref": "#/$defs/HumidifierDeviceClass"
+        },
+        "options": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of integer to string."
+        }
+      }
+    },
+    "Number": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "device_class": {
+          "$ref": "#/$defs/NumberDeviceClass"
+        },
+        "unit": {
+          "type": ["string", "null"],
+          "description": "Required if device_class is set, except not allowed when device_class is AQI or ph.",
+          "examples": [
+            "min",
+            "°C",
+            "°F"
+          ]
+        },
+        "min_value": {
+          "type": ["integer", "null"],
+          "description": "Minimum allowed value.",
+          "examples": [
+            -40,
+            0
+          ]
+        },
+        "max_value": {
+          "type": ["integer", "null"],
+          "description": "Maximum allowed value.",
+          "examples": [
+            20,
+            100
+          ]
+        },
+        "command": {
+          "$ref": "#/$defs/NumberCommand"
+        }
+      }
+    },
+    "NumberCommand": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": ["string", "null"],
+          "description": "Use this property instead to change state."
+        },
+        "extra": {
+          "$ref": "#/$defs/CommandExtra"
+        }
+      },
+      "title": "NumberCommand"
+    },
+    "Select": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of integer to string."
+        },
+        "unknown_value": {
+          "$ref": "#/$defs/UnknownValue"
+        },
+        "command": {
+          "$ref": "#/$defs/Command"
+        }
+      }
+    },
+    "Sensor": {
+      "type": ["object", "null" ],
+      "additionalProperties": false,
+      "properties": {
+        "device_class": {
+          "$ref": "#/$defs/SensorDeviceClass"
+        },
+        "read_only": {
+          "type": "boolean",
+          "description": "If this property is known to be read-only.",
+          "default": false
+        },
+        "unit": {
+          "type": ["string", "null"],
+          "description": "Required if device_class is set, except not allowed when device_class is aqi, enum or ph.",
+          "examples": [
+            "min",
+            "kWh",
+            "L"
+          ]
+        },
+        "unknown_value": {
+          "$ref": "#/$defs/UnknownValue"
+        },
+        "options": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of integer to string. Required if device_class is set to enum."
+        },
+        "state_class": {
+          "$ref": "#/$defs/SensorStateClass"
+        },
+        "multiplier": {
+          "type": ["number", "null"],
+          "description": "Multiplier to be used if the native API value does not match a supportet unit in Home Assistant",
+          "examples": [
+            "0.1",
+            "10"
+          ],
+          "default": 1
+        }
+      }
+    },
+    "Switch": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "off": {
+          "type": ["integer", "null"],
+          "description": "Off value",
+          "default": 0
+        },
+        "on": {
+          "type": ["integer", "null"],
+          "description": "On value",
+          "default": 1
+        },
+        "device_class": {
+          "$ref": "#/$defs/SwitchDeviceClass"
+        },
+        "command": {
+          "$ref": "#/$defs/Command"
+        }
+      },
+      "title": "BinarySensor"
+    },
+    "WaterHeater": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/WaterHeaterTarget"
+        },
+        "unknown_value": {
+          "$ref": "#/$defs/UnknownValue"
+        },
+        "max_value": {
+          "$ref": "#/$defs/IntegerOrTemperature"
+        },
+        "min_value": {
+          "$ref": "#/$defs/IntegerOrTemperature"
+        },
+        "options": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": ["string", "boolean"]
+          },
+          "description": "Map of integer to string or boolean. Required for targets current_operation (string), state (string), temperature_unit (string), and is_away_mode_on (boolean)."
+        }
+      }
+    },
+    "Include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "title": "Include",
+      "description": "Status property names. Properties without a current value, or whose value is the unavailable or unknown_value sentinel, are skipped."
+    },
+    "CombineSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "property": {
+          "type": "string",
+          "description": "Name of a source property to combine."
+        },
+        "multiplier": {
+          "type": "number",
+          "description": "Multiplier for the source value before summing.",
+          "default": 1
+        },
+        "unknown_value": {
+          "$ref": "#/$defs/UnknownValue"
+        }
+      },
+      "required": [
+        "property"
+      ]
+    },
+    "BinarySensorDeviceClass": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "battery",
+        "battery_charging",
+        "carbon_monoxide",
+        "cold",
+        "connectivity",
+        "door",
+        "garage_door",
+        "gas",
+        "heat",
+        "light",
+        "lock",
+        "moisture",
+        "motion",
+        "moving",
+        "occupancy",
+        "opening",
+        "plug",
+        "power",
+        "presence",
+        "problem",
+        "running",
+        "safety",
+        "smoke",
+        "sound",
+        "tamper",
+        "update",
+        "vibration",
+        "window"
+      ],
+      "title": "Device class",
+      "description": "Name of any BinarySensorDeviceClass enum."
+    },
+    "ClimateTarget": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "current_humidity",
+        "current_temperature",
+        "fan_mode",
+        "hvac_action",
+        "hvac_mode",
+        "is_on",
+        "swing_horizontal_mode",
+        "swing_mode",
+        "target_humidity",
+        "target_temperature",
+        "temperature_unit"
+      ],
+      "title": "Climate target.",
+      "description": "Target property of ClimateEntity."
+    },
+    "HumidifierTarget": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "current_humidity",
+        "mode",
+        "target_humidity",
+        "is_on"
+      ],
+      "title": "Humidifier target.",
+      "description": "Target property of HumidifierEntity."
+    },
+    "HumidifierDeviceClass": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "dehumidifier",
+        "humidifier"
+      ],
+      "title": "Humidifier device class."
+    },
+    "SensorDeviceClass": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "date",
+        "enum",
+        "timestamp",
+        "apparent_power",
+        "aqi",
+        "atmospheric_pressure",
+        "battery",
+        "carbon_monoxide",
+        "carbon_dioxide",
+        "current",
+        "data_rate",
+        "data_size",
+        "distance",
+        "duration",
+        "energy",
+        "energy_storage",
+        "frequency",
+        "gas",
+        "humidity",
+        "illuminance",
+        "irradiance",
+        "moisture",
+        "monetary",
+        "nitrogen_dioxide",
+        "nitrogen_monoxide",
+        "nitrous_oxide",
+        "ozone",
+        "ph",
+        "pm1",
+        "pm10",
+        "pm25",
+        "power_factor",
+        "power",
+        "precipitation",
+        "precipitation_intensity",
+        "pressure",
+        "reactive_power",
+        "signal_strength",
+        "sound_pressure",
+        "speed",
+        "sulphur_dioxide",
+        "temperature",
+        "volatile_organic_compounds",
+        "volatile_organic_compounds_parts",
+        "voltage",
+        "volume",
+        "volume_storage",
+        "volume_flow_rate",
+        "water",
+        "weight",
+        "wind_speed"
+      ],
+      "title": "Device class",
+      "description": "Name of any SensorDeviceClass enum."
+    },
+    "NumberDeviceClass": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "apparent_power",
+        "aqi",
+        "atmospheric_pressure",
+        "battery",
+        "carbon_monoxide",
+        "carbon_dioxide",
+        "current",
+        "data_rate",
+        "data_size",
+        "distance",
+        "duration",
+        "energy",
+        "energy_storage",
+        "frequency",
+        "gas",
+        "humidity",
+        "illuminance",
+        "irradiance",
+        "moisture",
+        "monetary",
+        "nitrogen_dioxide",
+        "nitrogen_monoxide",
+        "nitrous_oxide",
+        "ozone",
+        "ph",
+        "pm1",
+        "pm10",
+        "pm25",
+        "power_factor",
+        "power",
+        "precipitation",
+        "precipitation_intensity",
+        "pressure",
+        "reactive_power",
+        "signal_strength",
+        "sound_pressure",
+        "speed",
+        "sulphur_dioxide",
+        "temperature",
+        "volatile_organic_compounds",
+        "volatile_organic_compounds_parts",
+        "voltage",
+        "volume",
+        "volume_storage",
+        "volume_flow_rate",
+        "water",
+        "weight",
+        "wind_speed"
+      ],
+      "title": "Device class",
+      "description": "Name of any SensorDeviceClass enum."
+    },
+    "SensorStateClass": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "measurement",
+        "total",
+        "total_increasing"
+      ],
+      "title": "State class",
+      "description": "Name of any SensorStateClass. Only allowed for integer properties."
+    },
+    "SwitchDeviceClass": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "outlet",
+        "switch"
+      ],
+      "title": "Device class",
+      "description": "Name of any SwitchDeviceClass enum."
+    },
+    "WaterHeaterTarget": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "current_temperature",
+        "current_operation",
+        "is_on",
+        "is_away_mode_on",
+        "target_temperature",
+        "state",
+        "temperature_unit"
+      ],
+      "title": "Water Heater target.",
+      "description": "Target property of WaterHeaterEntity."
+    },
+    "AvailableWhen": {
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "integer"},
+          {"type": "array", "items": {"type": "integer"}, "minItems": 1}
+        ]
+      }
+    },
+    "UnknownValue": {
+      "type": ["integer", "null"],
+      "description": "The value used by the API to signal unknown value.",
+      "examples": [
+        255,
+        65535
+      ]
+    },
+    "IntegerOrTemperature": {
+      "type": [
+        "integer",
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "celsius": {
+          "type": "integer"
+        },
+        "fahrenheit": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

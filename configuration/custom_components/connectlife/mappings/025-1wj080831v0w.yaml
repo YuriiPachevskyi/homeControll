@@ -1,0 +1,124 @@
+# Hisense WF3S8014 (ConnectLife device type 025, feature code 1wj080831v0w)
+# Program IDs verified by turning the program dial through all positions and
+# reading Selected_program_ID. In the "Remote" dial position the program can be
+# written via ConnectLife (verified: writing 8 switched the machine to Synthetics).
+#
+# Extra rinse: the machine supports 0-3 extra rinses (the "Extra rinse" button
+# cycles 1 -> 2 -> 3 -> off). The count is ExtraRinseNum; writing 0, 1, 2 or 3
+# in the "Remote" dial position is applied and shown on the display (each extra
+# rinse adds 18 min). Writing the Extra_Rinse switch is rejected by this model
+# (it flips back to off), so it is disabled here.
+#
+# Options are only applied with the dial in the "Remote" position. Verified there
+# with Cotton 40 °C: Steam, Prewash, the "Quick" button (time_save), temperature,
+# spin speed (incl. drain without spin) and the delayed end time (DelayEndTime,
+# hours, 0 cancels) are applied and shown on the display.
+# Writing AntiCrease is rejected (flips back to off). The machine has no auto
+# dosing and no automatic tub clean setting (not in the manual, no button), so
+# those properties are disabled.
+#
+# Disabled below because they stayed 0 or reported a code instead of a value
+# through a full wash (Auto program, diagnostics read 9 times from start to spin):
+# - weight/load: Half_Load, Weight_StartRunning, Weight_RunningEnd,
+#   washing_program_kg, LoadLevel (the machine weighs the laundry and adapts the
+#   main wash time, but reports none of these)
+# - washing_machine_type_kg reports 20 and washing_machine_type_max_speed 1 on
+#   this 8 kg / 1400 rpm machine
+# - features this washer doesn't have (not in the manual, no button): drying
+#   (DryModel, dry_time, Washing_drying_linkage_flag, DryOpen_DefaultSpinSpeed),
+#   washing wizard, quiet mode, power save, drum light, drum clean counter,
+#   auto dose flags, extra soft, QuickerMode (the "Quick" button is time_save)
+properties:
+  - property: Selected_program_ID
+    select:
+      options:
+        5: allergy_care
+        6: drum_clean
+        7: cotton
+        8: synthetic
+        9: eco_40_60
+        10: wool
+        11: quick_15
+        14: spin
+        16: baby_care
+        18: sportswear
+        19: down
+        20: rinse_spin
+        24: shirts
+        41: power_49
+        42: auto
+  - property: ExtraRinseNum
+    select:
+      options:
+        0: none
+        1: "1"
+        2: "2"
+        3: "3"
+  - property: Extra_Rinse
+    disable: true
+  - property: DelayEndTime
+    number:
+      min_value: 0
+      max_value: 24
+      device_class: duration
+      unit: h
+  - property: AntiCrease
+    disable: true
+  - property: AutoDose
+    disable: true
+  - property: AutoTubClean
+    disable: true
+  - property: Detergent
+    disable: true
+  - property: Softener
+    disable: true
+  - property: Detergent_display
+    disable: true
+  - property: Detergent_state
+    disable: true
+  - property: Softer_display
+    disable: true
+  - property: Softener_state
+    disable: true
+  - property: Half_Load
+    disable: true
+  - property: Weight_StartRunning
+    disable: true
+  - property: Weight_RunningEnd
+    disable: true
+  - property: washing_program_kg
+    disable: true
+  - property: LoadLevel
+    disable: true
+  - property: washing_machine_type_kg
+    disable: true
+  - property: washing_machine_type_max_speed
+    disable: true
+  - property: DryModel
+    disable: true
+  - property: dry_time
+    disable: true
+  - property: Washing_drying_linkage_flag
+    disable: true
+  - property: DryOpen_DefaultSpinSpeed
+    disable: true
+  - property: WashingWizzard_ClothingType
+    disable: true
+  - property: Quiet_model
+    disable: true
+  - property: Power_Save
+    disable: true
+  - property: DownLight
+    disable: true
+  - property: DrumCleanSwitch
+    disable: true
+  - property: DrumCleanCycle_RunsNumber
+    disable: true
+  - property: AutoDose_flag
+    disable: true
+  - property: detergent_Soften_settingflag
+    disable: true
+  - property: extra_soft_hideflag
+    disable: true
+  - property: QuickerMode
+    disable: true
