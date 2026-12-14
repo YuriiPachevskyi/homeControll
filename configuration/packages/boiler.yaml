@@ -1,6 +1,7 @@
 # Boiler and heating TENs (switch.156x_*, i2c_relay): all off on HA start,
 # relay-time x power energy estimate for the Energy dashboard.
-# Boiler mode (input_select.boiler_mode, Home boiler row, tap to switch):
+# Boiler mode (input_select.boiler_mode; Home boiler row toggles it via
+# switch.boiler_night_mode, off = Sun, on = Night):
 #  - Sun: the power load cascade heats it from PV surplus only.
 #  - Night: the same in the day, and in the night charge window
 #    (binary_sensor.night_charge_window, 23:05-06:55) the 0.8 kW TEN heats
@@ -331,6 +332,28 @@ automation:
             message: 🔔 Бойлер на Еко
 
 template:
+  # Toggle view of input_select.boiler_mode for the Home boiler row:
+  # off = Sun (PV surplus only), on = Night (night grid heating too).
+  # Automations keep reading input_select.boiler_mode.
+  - switch:
+      - name: "Boiler night mode"
+        unique_id: boiler_night_mode
+        state: "{{ is_state('input_select.boiler_mode', 'Night') }}"
+        icon: >
+          {{ 'mdi:weather-night' if is_state('input_select.boiler_mode', 'Night')
+             else 'mdi:weather-sunny' }}
+        turn_on:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.boiler_mode
+            data:
+              option: Night
+        turn_off:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.boiler_mode
+            data:
+              option: Sun
   - sensor:
       - name: "Boiler TEN Power Estimate"
         unique_id: boiler_ten_power_estimate
