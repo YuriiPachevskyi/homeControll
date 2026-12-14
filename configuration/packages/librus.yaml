@@ -10,9 +10,8 @@
 # the evening refresh runs - the Sunday one also brings the weekly data
 # (see librus/apply_local_patches.py patch 6). HA runs on Kyiv time, which is
 # one hour ahead of Warsaw all year (both switch DST on the same EU dates).
-# Between refreshes the next/current lesson and next exam sensors recompute
-# "now" every minute from the cached data (local patch 4 in
-# librus/apply_local_patches.py) - no Librus request.
+# Between refreshes the next/current lesson sensors recompute themselves at
+# each lesson start/end from the loaded data (upstream) - no Librus request.
 #
 # No entity ids here on purpose - they carry the child's name and this repo
 # is public.
@@ -157,12 +156,12 @@ automation:
   - id: librus_news_notify
     alias: "Librus - new grades and messages (Telegram)"
     description: >-
-      After each successful refresh the integration fires
-      `librus_news` with the grades and inbox messages that were not there
-      before (local patch 6; compared with the previous data, so restarts
-      re-announce nothing). Grades - one Telegram message. Letters - one
+      custom_components/librus_hc collects the integration's
+      librus_synergia_new_grade / _new_message / _new_announcement events of
+      one refresh into one `librus_news` (upstream remembers what it has
+      announced, so restarts re-announce nothing). Grades - one Telegram message. Letters - one
       message each with the full text, then its attachments as documents
-      (saved under /config/librus/attachments by the patch); letters from
+      (saved under /config/librus/attachments by librus_hc); letters from
       the substitutions/alerts/justifications mailboxes too, marked as such.
       School notices (ogłoszenia) - one message each with the full text. To Yurii and
       Kateryna; grades also to the daughter (notify_all to: parents_and_daughter),
@@ -464,9 +463,8 @@ command_line:
       command: >-
         m=""; for e in custom_components/librus_synergia/calendar.py:1
         custom_components/librus_synergia/binary_sensor.py:1
-        custom_components/librus_synergia/coordinator.py:7
-        custom_components/librus_synergia/sensor.py:2
-        custom_components/librus_synergia/services.py:1
+        custom_components/librus_synergia/coordinator.py:5
+        custom_components/librus_synergia/sensor.py:1
         www/community/ha-librus-synergia-cards/librus-synergia-cards.js:2;
         do f=${e%:*}; n=$(grep -c "homeControll local patch" "/config/$f" 2>/dev/null);
         [ "${n:-0}" -ge "${e##*:}" ] || m="$m ${f##*/}"; done; echo "${m:-ok}"

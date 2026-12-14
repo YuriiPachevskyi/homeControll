@@ -7,9 +7,13 @@ switch: !include switches_i2c.yaml
 
 homeassistant:
   packages: !include_dir_named packages
-  # Librus message attachments saved for Telegram (librus/apply_local_patches.py patch 6)
+  # Librus message attachments saved for Telegram (custom_components/librus_hc)
   allowlist_external_dirs:
     - /config/librus/attachments
+
+# Librus add-ons outside the HACS integration: Telegram news + inline
+# attachments (custom_components/librus_hc).
+librus_hc:
 
 # Serves statistics/documents/ (ENERA acts, Oselya receipts) behind HA auth and
 # publishes signed, expiring links in sensor.document_links.

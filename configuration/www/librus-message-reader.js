@@ -284,7 +284,7 @@ class LibrusMessageReaderCard extends HTMLElement {
   }
 
   async _openAttachment(full, att) {
-    // same flow as patch 9 in librus/apply_local_patches.py: open the tab
+    // inline view of custom_components/librus_hc: open the tab
     // synchronously (popup blockers), then point it at a signed URL
     const w = window.open("", "_blank");
     try {

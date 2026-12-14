@@ -1,0 +1,10 @@
+{
+  "domain": "librus_hc",
+  "name": "Librus homeControll add-ons",
+  "version": "1.0.0",
+  "documentation": "https://gerrit.yuriip5.duckdns.org",
+  "codeowners": [],
+  "dependencies": ["http", "librus_synergia"],
+  "iot_class": "local_push",
+  "requirements": []
+}
