@@ -41,3 +41,5 @@ configuration/librus/attachments/
 configuration/statistics/oselya/meters.json
 configuration/statistics/oselya/meter_readings.json
 configuration/statistics/oselya/meter_submit_response.html
+# HA-MCP server state (secret path, tokens)
+configuration/.ha_mcp/
