@@ -6,6 +6,23 @@ script: !include scripts.yaml
 switch: !include switches_i2c.yaml
 
 homeassistant:
+  # Passwordless login after Google: NPM (ha.yuriip4, proxy host 9 Advanced) connects to HA from
+  # 127.0.0.77/78/79/80 (proxy_bind) ONLY for the verified Google session of Yurii/Kateryna/Mila/Oleksandr.
+  # Nothing else uses these addresses.
+  auth_providers:
+    - type: trusted_networks
+      trusted_networks:
+        - 127.0.0.77/32
+        - 127.0.0.78/32
+        - 127.0.0.79/32
+        - 127.0.0.80/32
+      trusted_users:
+        127.0.0.77/32: c752ac86fa49439cb55697fc03086f22  # yurii
+        127.0.0.78/32: 8c053a011ebf477a9076052054f01b22  # Kateryna
+        127.0.0.79/32: 47ed1b74f73c4a08b653b1c979b9c035  # Mila
+        127.0.0.80/32: fa02b08f9943484ca35baa5b72cd5146  # Oleksandr
+      allow_bypass_login: true
+    - type: homeassistant
   packages: !include_dir_named packages
   # Librus message attachments saved for Telegram (custom_components/librus_hc)
   allowlist_external_dirs:
