@@ -148,5 +148,31 @@
     "avg_cost": 1.72,
     "gross": 7842.46,
     "payout": 6038.7
+  },
+  "2026-10": {
+    "generation": 521.0,
+    "consumption": 31.0,
+    "saldo": 490.0,
+    "green_tariff": 6.8001,
+    "green_kwh": 488.17,
+    "green_cost": 3319.6,
+    "avg_kwh": 1.83,
+    "avg_tariff": 0.163934,
+    "avg_cost": 0.3,
+    "gross": 3319.9,
+    "payout": 2556.32
+  },
+  "2026-11": {
+    "generation": 212.0,
+    "consumption": 37.0,
+    "saldo": 175.0,
+    "green_tariff": 6.8001,
+    "green_kwh": 174.59,
+    "green_cost": 1187.23,
+    "avg_kwh": 0.41,
+    "avg_tariff": 4.487805,
+    "avg_cost": 1.84,
+    "gross": 1189.07,
+    "payout": 915.59
   }
 }
