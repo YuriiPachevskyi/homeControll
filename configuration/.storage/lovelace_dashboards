@@ -39,6 +39,15 @@
         "show_in_sidebar": true,
         "require_admin": false,
         "mode": "storage"
+      },
+      {
+        "id": "dashboard_media",
+        "url_path": "dashboard-media",
+        "title": "Media",
+        "icon": "mdi:play-box-multiple",
+        "require_admin": true,
+        "show_in_sidebar": true,
+        "mode": "storage"
       }
     ]
   }

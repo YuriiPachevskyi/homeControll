@@ -514,7 +514,7 @@
                       "entity": "input_select.selling_mode",
                       "card_mod": {
                         "style": {
-                          "ha-select $ ha-picker-field $": "ha-combo-box-item {\n  min-height: 44px !important;\n  height: 44px !important;\n}\nspan[slot=overline] {\n  visibility: hidden;\n  position: relative;\n}\nspan[slot=overline]::after {\n  visibility: visible;\n  position: absolute;\n  left: 0;\n  top: 0;\n  max-width: calc(100vw - 140px);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  content: \"{{ {'Normal': 'Selling mode: за розкладом', 'Force': 'До вечора: 5kW до 40 %, 6kW до 55 %', 'Save': 'PV у батарею до 100 %, далі лишок', 'Save + Night Charge': 'PV у батарею, лишок у мережу; вночі 100 %'}.get(states('input_select.selling_mode'), '') }}\";\n}\n",
+                          "ha-select $ ha-picker-field $": "ha-combo-box-item {\n  min-height: 44px !important;\n  height: 44px !important;\n}\nspan[slot=overline] {\n  visibility: hidden;\n  position: relative;\n}\nspan[slot=overline]::after {\n  visibility: visible;\n  position: absolute;\n  left: 0;\n  top: 0;\n  max-width: calc(100vw - 140px);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  content: \"{{ {'Normal selling': 'Selling mode: за розкладом', 'Force selling': 'До вечора: 5kW до 40 %, 6kW до 55 %', 'Save': 'PV у батарею до 100 %, далі лишок', 'Save + Night normal charge': 'PV у батарею; вночі обидві до 85 %', 'Save + Night full charge': 'PV у батарею; вночі обидві до 100 %', 'Save + Night 5kW charge': 'PV у батарею; вночі лише 5kW до 85 %', 'Save + Day 6kW charge': 'PV спершу в 6kW до 3.5 kW, лишок у 5kW'}.get(states('input_select.selling_mode'), '') }}\";\n}\n",
                           "ha-select $ ha-picker-field $ ha-combo-box-item $": "md-item {\n  min-height: 44px !important;\n  height: 44px !important;\n}\n"
                         }
                       }
@@ -579,34 +579,38 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "input_select.boiler_mode",
-                          "state": "Sun"
+                          "entity": "switch.boiler_night_mode",
+                          "state": "off"
                         }
                       ],
                       "row": {
-                        "type": "custom:multiple-entity-row",
+                        "type": "custom:multiple-entity-row-confirm",
                         "entity": "switch.1560_boiler_ten_0_8_kwh",
                         "name": "Boiler",
                         "icon": "mdi:water-boiler",
                         "show_state": false,
                         "state_color": false,
+                        "tap_action": {
+                          "action": "more-info",
+                          "entity": "switch.boiler_night_mode"
+                        },
+                        "hold_action": {
+                          "action": "more-info",
+                          "entity": "switch.1560_boiler_ten_0_8_kwh"
+                        },
                         "entities": [
                           {
-                            "entity": "input_select.boiler_mode",
-                            "name": "Mode",
+                            "entity": "switch.boiler_night_mode",
+                            "name": "Day",
+                            "toggle": true,
                             "tap_action": {
-                              "action": "perform-action",
-                              "perform_action": "input_select.select_next",
-                              "target": {
-                                "entity_id": "input_select.boiler_mode"
-                              },
+                              "action": "toggle",
                               "confirmation": {
-                                "text": "Увімкнути Night? Уночі з 23:10 бойлер грітиметься від мережі 0.8 кВт (з 05:00, якщо ще не нагрівся, 2 кВт), батареї обох інверторів не розряджатимуться. Вдень — від сонця, як і раніше."
+                                "text": "Увімкнути Night? Уночі з 00:00 бойлер грітиметься від мережі 0.8 кВт (з 05:00, якщо ще не нагрівся, 2 кВт), батареї обох інверторів не розряджатимуться. Вдень — від сонця, як і раніше."
                               }
                             },
                             "styles": {
-                              "color": "var(--success-color, #4caf50)",
-                              "font-weight": "500"
+                              "--mode-color": "var(--success-color, #4caf50)"
                             }
                           },
                           {
@@ -652,7 +656,7 @@
                         ],
                         "card_mod": {
                           "style": {
-                            ".": ":host {\n  display: block;\n}\n:host {\n  --boiler-idle-icon-color: var(--state-icon-color);\n}\n.icon-small {\n  --state-icon-color: var(--boiler-idle-icon-color);\n}\n{% if is_state('switch.1560_boiler_ten_0_8_kwh', 'on') or is_state('switch.1561_boiler_ten_1_2_kwh', 'on') %}\nhui-generic-entity-row {\n  --state-icon-color: var(--state-switch-on-color, var(--state-active-color, #ffc107));\n}\n{% endif %}\n",
+                            ".": ":host {\n  display: block;\n}\n:host {\n  --boiler-idle-icon-color: var(--state-icon-color);\n}\n.icon-small {\n  --state-icon-color: var(--boiler-idle-icon-color);\n}\n{% if is_state('switch.1560_boiler_ten_0_8_kwh', 'on') or is_state('switch.1561_boiler_ten_1_2_kwh', 'on') %}\nhui-generic-entity-row {\n  --state-icon-color: var(--state-switch-on-color, var(--state-active-color, #ffc107));\n}\n{% endif %}\n\n.entity[style*=\"--mode-color\"] > span {\n  color: var(--mode-color) !important;\n  font-weight: 600;\n}\n",
                             "hui-generic-entity-row $": ".row {\n  height: 40px;\n  min-height: 40px;\n}\nstate-badge {\n  height: 40px;\n}\n"
                           }
                         }
@@ -662,34 +666,38 @@
                       "type": "conditional",
                       "conditions": [
                         {
-                          "entity": "input_select.boiler_mode",
-                          "state_not": "Sun"
+                          "entity": "switch.boiler_night_mode",
+                          "state": "on"
                         }
                       ],
                       "row": {
-                        "type": "custom:multiple-entity-row",
+                        "type": "custom:multiple-entity-row-confirm",
                         "entity": "switch.1560_boiler_ten_0_8_kwh",
                         "name": "Boiler",
                         "icon": "mdi:water-boiler",
                         "show_state": false,
                         "state_color": false,
+                        "tap_action": {
+                          "action": "more-info",
+                          "entity": "switch.boiler_night_mode"
+                        },
+                        "hold_action": {
+                          "action": "more-info",
+                          "entity": "switch.1560_boiler_ten_0_8_kwh"
+                        },
                         "entities": [
                           {
-                            "entity": "input_select.boiler_mode",
-                            "name": "Mode",
+                            "entity": "switch.boiler_night_mode",
+                            "name": "Night",
+                            "toggle": true,
                             "tap_action": {
-                              "action": "perform-action",
-                              "perform_action": "input_select.select_next",
-                              "target": {
-                                "entity_id": "input_select.boiler_mode"
-                              },
+                              "action": "toggle",
                               "confirmation": {
-                                "text": "Повернути Sun? Бойлер грітиметься тільки від надлишку сонця, без нічного нагріву від мережі."
+                                "text": "Повернути Day? Бойлер грітиметься тільки від надлишку сонця, без нічного нагріву від мережі."
                               }
                             },
                             "styles": {
-                              "color": "var(--error-color, #f44336)",
-                              "font-weight": "500"
+                              "--mode-color": "var(--error-color, #f44336)"
                             }
                           },
                           {
@@ -735,7 +743,7 @@
                         ],
                         "card_mod": {
                           "style": {
-                            ".": ":host {\n  display: block;\n}\n:host {\n  --boiler-idle-icon-color: var(--state-icon-color);\n}\n.icon-small {\n  --state-icon-color: var(--boiler-idle-icon-color);\n}\n{% if is_state('switch.1560_boiler_ten_0_8_kwh', 'on') or is_state('switch.1561_boiler_ten_1_2_kwh', 'on') %}\nhui-generic-entity-row {\n  --state-icon-color: var(--state-switch-on-color, var(--state-active-color, #ffc107));\n}\n{% endif %}\n",
+                            ".": ":host {\n  display: block;\n}\n:host {\n  --boiler-idle-icon-color: var(--state-icon-color);\n}\n.icon-small {\n  --state-icon-color: var(--boiler-idle-icon-color);\n}\n{% if is_state('switch.1560_boiler_ten_0_8_kwh', 'on') or is_state('switch.1561_boiler_ten_1_2_kwh', 'on') %}\nhui-generic-entity-row {\n  --state-icon-color: var(--state-switch-on-color, var(--state-active-color, #ffc107));\n}\n{% endif %}\n\n.entity[style*=\"--mode-color\"] > span {\n  color: var(--mode-color) !important;\n  font-weight: 600;\n}\n",
                             "hui-generic-entity-row $": ".row {\n  height: 40px;\n  min-height: 40px;\n}\nstate-badge {\n  height: 40px;\n}\n"
                           }
                         }
@@ -825,7 +833,7 @@
                       "card_mod": {
                         "style": {
                           ".": "{% if is_state('input_select.deye_system_state', 'Idle') and not (states('input_datetime.deye_morning_export_start_time') <= now().strftime('%H:%M:%S') < states('input_datetime.deye_night_idle_start_time')) %}\n:host {\n  pointer-events: none;\n  opacity: 0.45;\n}\n{% endif %}\n",
-                          "ha-select $ ha-picker-field $": "ha-combo-box-item {\n  min-height: 44px !important;\n  height: 44px !important;\n}\nspan[slot=overline] {\n  visibility: hidden;\n  position: relative;\n}\nspan[slot=overline]::after {\n  visibility: visible;\n  position: absolute;\n  left: 0;\n  top: 0;\n  max-width: calc(100vw - 140px);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  content: \"{% set soc5 = states('input_number.deye_5kw_export_soc') | int(0) %}{% set st = states('input_select.deye_system_state') %}{% if is_state('input_select.selling_mode', 'Save + Night Charge') and (now().strftime('%H:%M') >= '23:10' or now().strftime('%H:%M') < '06:30') %}Заряд 5kW з мережі до 100 %{% elif is_state('input_select.selling_mode', 'Save + Night Charge') %}{{ '5kW повна, продаж лишку' if states('input_number.export_deye_5kw_power_base') | float(0) > 100 else 'PV у батарею, 5kW до ' ~ soc5 ~ ' %' }}{% elif is_state('input_select.selling_mode', 'Save') %}{{ 'Save: 5kW повна, продаж лишку' if states('input_number.export_deye_5kw_power_base') | float(0) > 100 else 'Save: PV у батарею, 5kW до ' ~ soc5 ~ ' %' }}{% elif is_state('input_select.selling_mode', 'Force') and st in ['Morning Export', 'Max Solar'] %}Force: 5kW до 40 %, 6kW до 55 %{% elif st == 'Morning Export' %}5kW продає до {{ soc5 }} %{% elif st == 'Max Solar' %}Продаж, надлишок у батарею і бойлер{% elif st == 'Evening Export' %}5kW до {{ soc5 }} %, 6kW {{ 'до ' ~ states('input_number.deye_6kw_export_soc') | int(0) ~ ' %' if is_state('input_boolean.deye_6kw_battery_selling', 'on') else 'не продає' }}{% else %}Без продажу, батареї на дім{% endif %}\";\n}\n",
+                          "ha-select $ ha-picker-field $": "ha-combo-box-item {\n  min-height: 44px !important;\n  height: 44px !important;\n}\nspan[slot=overline] {\n  visibility: hidden;\n  position: relative;\n}\nspan[slot=overline]::after {\n  visibility: visible;\n  position: absolute;\n  left: 0;\n  top: 0;\n  max-width: calc(100vw - 140px);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  content: \"{% set soc5 = states('input_number.deye_5kw_export_soc') | int(0) %}{% set st = states('input_select.deye_system_state') %}{% if is_state('binary_sensor.deye_night_grid_charge', 'on') %}Заряд {{ 'обох' if is_state('binary_sensor.deye_6kw_night_grid_charge', 'on') else '5kW' }} з мережі до {{ state_attr('binary_sensor.deye_night_grid_charge', 'target') }} %{% elif states('input_select.selling_mode') in ['Save + Night normal charge', 'Save + Night full charge', 'Save + Night 5kW charge'] %}{{ '5kW повна, продаж лишку' if states('input_number.export_deye_5kw_power_base') | float(0) > 100 else 'PV у батарею, 5kW до ' ~ soc5 ~ ' %' }}{% elif is_state('input_select.selling_mode', 'Save + Day 6kW charge') and is_state('binary_sensor.deye_6kw_priority_charge', 'on') %}Заряд 6kW першим, {{ states('number.deye_6kw_battery_grid_charging_current') }} A з 5kW{% elif is_state('input_select.selling_mode', 'Save + Day 6kW charge') %}{{ '5kW повна, продаж лишку' if states('input_number.export_deye_5kw_power_base') | float(0) > 100 else 'Day 6kW: PV у батарею, 5kW до ' ~ soc5 ~ ' %' }}{% elif is_state('input_select.selling_mode', 'Save') %}{{ 'Save: 5kW повна, продаж лишку' if states('input_number.export_deye_5kw_power_base') | float(0) > 100 else 'Save: PV у батарею, 5kW до ' ~ soc5 ~ ' %' }}{% elif is_state('input_select.selling_mode', 'Force selling') and st in ['Morning Export', 'Max Solar'] %}Force: 5kW до 40 %, 6kW до 55 %{% elif st == 'Morning Export' %}5kW продає до {{ soc5 }} %{% elif st == 'Max Solar' %}Продаж, надлишок у батарею і бойлер{% elif st == 'Evening Export' %}5kW до {{ soc5 }} %, 6kW {{ 'до ' ~ states('input_number.deye_6kw_export_soc') | int(0) ~ ' %' if is_state('input_boolean.deye_6kw_battery_selling', 'on') else 'не продає' }}{% else %}Без продажу, батареї на дім{% endif %}\";\n}\n",
                           "ha-select $ ha-picker-field $ ha-combo-box-item $": "md-item {\n  min-height: 44px !important;\n  height: 44px !important;\n}\n"
                         }
                       }
@@ -970,7 +978,7 @@
                           "tap_action": {
                             "action": "toggle",
                             "confirmation": {
-                              "text": "{% if is_state('input_boolean.deye_6kw_night_standby','on') %}Вимкнути At night? 6kW працюватиме всю ніч від своєї батареї (без Standby).{% else %}Увімкнути At night? Уночі 6kW піде в Standby на порозі SOC (дім ~30 с без світла).{% endif %}"
+                              "text": "{% if states('input_select.selling_mode') in ['Save + Night normal charge', 'Save + Night full charge'] and is_state('input_boolean.deye_6kw_night_standby','off') %}Недоступно: вибрано {{ states('input_select.selling_mode') }} (нічна зарядка обох Deye), standby одразу вимкнеться назад. Для standby вибери Save + Night 5kW charge.{% elif is_state('input_boolean.deye_6kw_night_standby','on') %}Вимкнути At night? 6kW працюватиме всю ніч від своєї батареї (без Standby).{% else %}Увімкнути At night? Уночі 6kW піде в Standby на порозі SOC (дім ~30 с без світла).{% endif %}"
                             }
                           }
                         },
@@ -1292,12 +1300,22 @@
                   {
                     "type": "markdown",
                     "title": null,
-                    "content": "#### <ha-icon icon=\"mdi:jellyfish\"></ha-icon> Jellyfin\n{% for l in states('sensor.jellyfin_now_playing').split('\\n') if l %}{% set f = l.split('\\t') %}{% set p = f[3] | int(0) %}{% set fill = (p + 4) // 5 %}<ha-icon icon=\"{{ 'mdi:pause-circle' if f[2] == '1' else 'mdi:play-circle' }}\"></ha-icon> **{{ f[0] }}** · {{ f[1] }}\n{% if fill %}`{{ '━' * fill }}`{% endif %}<sub>{{ '━' * (20 - fill) }}</sub> <small>{{ p }}%{% if f[4] %} · {{ f[4] }}{% endif %}</small>\n\n{% endfor %}",
+                    "content": "#### <ha-icon icon=\"mdi:play-box-multiple-outline\"></ha-icon> Зараз дивляться\n{% set ns = namespace(n=0) %}{% set jf = states('sensor.jellyfin_now_playing') %}{% for l in (jf.split('\\n') if jf not in ['unknown', 'unavailable', ''] else []) if l %}{% set f = l.split('\\t') %}{% set p = f[3] | int(0) %}{% set ns.n = ns.n + 1 %}<ha-icon icon=\"{{ 'mdi:pause-circle' if f[2] == '1' else 'mdi:play-circle' }}\"></ha-icon> **{{ f[0] }}** · {{ f[1] }}\n{% set fill = (p + 4) // 5 %}{% if fill %}`{{ '━' * fill }}`{% endif %}<sub>{{ '━' * (20 - fill) }}</sub> <small>{{ p }}% · Jellyfin{% if f[4] %} · {{ f[4] }}{% endif %}</small>\n\n{% endfor %}{% for i in (state_attr('sensor.watch_now', 'items') or []) if i.src != 'Jellyfin' %}{% set ns.n = ns.n + 1 %}<ha-icon icon=\"mdi:play-circle\"></ha-icon> **{{ i.user }}** · {{ i.title }}{% if i.ep %} {{ i.ep }}{% endif %}\n{% if i.pct is not none %}{% set p = i.pct %}{% set fill = (p + 4) // 5 %}{% if fill %}`{{ '━' * fill }}`{% endif %}<sub>{{ '━' * (20 - fill) }}</sub> <small>{{ '≈' if i.approx }}{{ p }}% · {{ i.src }}</small>{% else %}<small>{{ i.src }}</small>{% endif %}\n\n{% endfor %}{% if ns.n == 0 %}<small>Щойно закінчили перегляд.</small>{% endif %}",
                     "visibility": [
                       {
-                        "condition": "numeric_state",
-                        "entity": "sensor.jellyfin_playing",
-                        "above": 0
+                        "condition": "or",
+                        "conditions": [
+                          {
+                            "condition": "numeric_state",
+                            "entity": "sensor.jellyfin_playing",
+                            "above": 0
+                          },
+                          {
+                            "condition": "numeric_state",
+                            "entity": "sensor.watch_now",
+                            "above": 0
+                          }
+                        ]
                       }
                     ],
                     "card_mod": {
@@ -1335,7 +1353,7 @@
                           },
                           "card_mod": {
                             "style": {
-                              ".": "ha-card { --tile-color: var(--green-color) !important; border: none; background: color-mix(in srgb, var(--green-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 10px; --tile-info-primary-line-height: 12px; }\n",
+                              ".": "ha-card { --tile-color: var(--green-color) !important; border: none; background: color-mix(in srgb, var(--green-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 12px; --tile-info-primary-line-height: 14px; }\n",
                               "ha-tile-container $": ".content { padding: 3px 2px !important; gap: 0 !important; }"
                             }
                           }
@@ -1363,7 +1381,7 @@
                           },
                           "card_mod": {
                             "style": {
-                              ".": "ha-card { --tile-color: var(--indigo-color) !important; border: none; background: color-mix(in srgb, var(--indigo-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 10px; --tile-info-primary-line-height: 12px; }\n",
+                              ".": "ha-card { --tile-color: var(--indigo-color) !important; border: none; background: color-mix(in srgb, var(--indigo-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 12px; --tile-info-primary-line-height: 14px; }\n",
                               "ha-tile-container $": ".content { padding: 3px 2px !important; gap: 0 !important; }"
                             }
                           }
@@ -1391,7 +1409,7 @@
                           },
                           "card_mod": {
                             "style": {
-                              ".": "ha-card { --tile-color: var(--amber-color) !important; border: none; background: color-mix(in srgb, var(--amber-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 10px; --tile-info-primary-line-height: 12px; }\n",
+                              ".": "ha-card { --tile-color: var(--amber-color) !important; border: none; background: color-mix(in srgb, var(--amber-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 12px; --tile-info-primary-line-height: 14px; }\n",
                               "ha-tile-container $": ".content { padding: 3px 2px !important; gap: 0 !important; }"
                             }
                           }
@@ -1419,7 +1437,7 @@
                           },
                           "card_mod": {
                             "style": {
-                              ".": "ha-card { --tile-color: var(--red-color) !important; border: none; background: color-mix(in srgb, var(--red-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 10px; --tile-info-primary-line-height: 12px; }\n",
+                              ".": "ha-card { --tile-color: var(--red-color) !important; border: none; background: color-mix(in srgb, var(--red-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 12px; --tile-info-primary-line-height: 14px; }\n",
                               "ha-tile-container $": ".content { padding: 3px 2px !important; gap: 0 !important; }"
                             }
                           }
@@ -1440,7 +1458,7 @@
                     "card_mod": {
                       "style": {
                         ".": "ha-card { background: none; border: none; box-shadow: none; }",
-                        "hui-horizontal-stack-card $": "#root { gap: 4px; align-items: stretch; }\n#root > hui-card > * { margin: 0 !important; }\n#root > hui-card:nth-child(5) > * { flex: 3 1 0 !important; }"
+                        "hui-horizontal-stack-card $": "#root { gap: 4px; align-items: stretch; }\n#root > hui-card > * { margin: 0 !important; }\n#root > hui-card > * { flex: 1 1 0 !important; }\n#root > hui-card:nth-child(5) > * { flex: 0 0 calc((100% - 12px) * 3 / 8.8) !important; }"
                       }
                     }
                   },
@@ -1474,7 +1492,7 @@
                 "cards": [
                   {
                     "type": "heading",
-                    "heading": "raspberrypi5",
+                    "heading": "Raspberry Pi",
                     "heading_style": "title",
                     "icon": "mdi:raspberry-pi",
                     "card_mod": {
@@ -1489,7 +1507,46 @@
                         {
                           "type": "tile",
                           "entity": "script.host_power",
-                          "name": "Reboot",
+                          "name": "rpi4",
+                          "icon": "mdi:restart",
+                          "vertical": true,
+                          "hide_state": true,
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.host_power",
+                            "data": {
+                              "host": "rpi4",
+                              "command": "reboot"
+                            },
+                            "confirmation": {
+                              "text": "Перезавантажити raspberrypi4? (тут працює Home Assistant)"
+                            }
+                          },
+                          "icon_tap_action": {
+                            "action": "none"
+                          },
+                          "card_mod": {
+                            "style": {
+                              ".": "ha-card { --tile-color: var(--amber-color) !important; border: none; background: color-mix(in srgb, var(--amber-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 12px; --tile-info-primary-line-height: 14px; }\n",
+                              "ha-tile-container $": ".content { padding: 3px 2px !important; gap: 0 !important; }"
+                            }
+                          }
+                        },
+                        {
+                          "type": "markdown",
+                          "content": "{% set cpu = states('sensor.rpi4_cpu_usage') %}{% macro v(e, u) %}{{ (states(e) | float(0)) | round(0) | int }}{{ u }}{% endmacro %}{% if cpu not in ['unavailable', 'unknown'] %}<div><span><ha-icon icon=\"mdi:cpu-64-bit\"></ha-icon>{{ v('sensor.rpi4_cpu_usage', '%') }}</span><span><ha-icon icon=\"mdi:memory\"></ha-icon>{{ v('sensor.rpi4_memory_usage', '%') }}</span><span><ha-icon icon=\"mdi:thermometer\"></ha-icon>{{ v('sensor.rpi4_cpu_temperature', '°') }}</span><span><ha-icon icon=\"mdi:harddisk\"></ha-icon>{{ v('sensor.rpi4_disk_usage', '%') }}</span></div>{% else %}<p><ha-icon icon=\"mdi:lan-disconnect\"></ha-icon><span>Offline</span></p>{% endif %}",
+                          "card_mod": {
+                            "style": {
+                              ".": "ha-card { border: none; box-shadow: none; height: 100%; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--primary-color) 8%, transparent); display: flex; align-items: center; }",
+                              "ha-markdown": "ha-markdown { padding: 4px 6px !important; width: 100%; }",
+                              "ha-markdown $": "div { display: grid; grid-template-columns: auto auto; gap: 0 8px; font-size: 12px; line-height: 17px; white-space: nowrap; }\ndiv ha-icon { --mdc-icon-size: 13px; color: var(--secondary-text-color); margin-right: 2px; vertical-align: -1px; }\np { margin: 0;  display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--secondary-text-color); line-height: 14px; }\np ha-icon { --mdc-icon-size: 20px; }\np small { font-size: 10px; }"
+                            }
+                          }
+                        },
+                        {
+                          "type": "tile",
+                          "entity": "script.host_power",
+                          "name": "rpi5",
                           "icon": "mdi:restart",
                           "vertical": true,
                           "hide_state": true,
@@ -1509,7 +1566,7 @@
                           },
                           "card_mod": {
                             "style": {
-                              ".": "ha-card { --tile-color: var(--amber-color) !important; border: none; background: color-mix(in srgb, var(--amber-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 10px; --tile-info-primary-line-height: 12px; }\n",
+                              ".": "ha-card { --tile-color: var(--amber-color) !important; border: none; background: color-mix(in srgb, var(--amber-color) 12%, transparent); height: 100%; min-height: 0 !important; }\nha-tile-icon { --tile-icon-size: 22px; --mdc-icon-size: 16px; height: 22px; width: 22px; }\nha-tile-info { --tile-info-primary-font-size: 12px; --tile-info-primary-line-height: 14px; }\n",
                               "ha-tile-container $": ".content { padding: 3px 2px !important; gap: 0 !important; }"
                             }
                           }
@@ -1530,7 +1587,7 @@
                     "card_mod": {
                       "style": {
                         ".": "ha-card { background: none; border: none; box-shadow: none; }",
-                        "hui-horizontal-stack-card $": "#root { gap: 4px; align-items: stretch; }\n#root > hui-card > * { margin: 0 !important; }\n#root > hui-card:nth-child(2) > * { flex: 3 1 0 !important; }"
+                        "hui-horizontal-stack-card $": "#root { gap: 4px; align-items: stretch; }\n#root > hui-card > * { margin: 0 !important; }\n#root > hui-card:nth-child(2n) > * { flex: 3 1 0 !important; }\n#root > hui-card:nth-child(2n+1) > * { flex: 1.4 1 0 !important; }"
                       }
                     }
                   }
@@ -4047,7 +4104,7 @@
                 },
                 {
                   "type": "markdown",
-                  "content": "Кожен запуск робить **один крок**: або додає навантаження (**Enable**), коли є надлишок PV, або знімає його (**Disable**), коли батарея чи мережа перевантажені.\n\n**Коли крок:** звичайний такт — кожні 30 с. Нове перевантаження або надлишок, що тримається 5 с, запускає крок одразу. Поки стан триває, наступні кроки йдуть кожні 15 с, але не раніше ніж через 15 с після попередньої зміни (Deye оновлюється кожні 5 с, тож наступний крок уже бачить ефект попереднього).\n\n**Перевантаження** (`Any device high power`), якщо будь-що з цього більше за *High load threshold* (зараз **{{ (states('input_number.deye_load_off_power_threshold')|float(0)*1000)|int }} W**):\n- імпорт 5kW з мережі\n- розряд батареї 5kW або 6kW\n- у режимі **Force**: також коли 5kW заряджається повільніше за половину *surplus threshold*\n\nПід час нічного нагріву бойлера (режим **Night**) імпорт з мережі перевантаженням не вважається, рахується лише розряд батарей.\n\n**Надлишок PV**, якщо будь-що з цього:\n- 5kW заряджається сильніше за *Deye 5kW surplus power threshold* (зараз **{{ states('input_number.deye_5kw_surplus_power_threshold') }} kW**) або 6kW віддає стільки ж у 5kW\n- PV1 5kW нижче 95 % від PV1 6kW (5kW обрізає панелі, бо енергію нікуди дівати)\n- для бойлера ще: мережі немає, а 6kW швидко заряджається\n\n**Зараз:** {{ 'перевантаження' if is_state('binary_sensor.any_device_high_power','on') else 'надлишок' if is_state('binary_sensor.battery_charge_and_export_power_limit','on') or is_state('binary_sensor.pv1_5kw_lower_than_6kw','on') else 'рівновага' }} · каскад {{ 'увімкнений' if is_state('automation.power_load_cascade','on') else '**вимкнений**' }}\nОстанній запис у логу: *{{ states('input_text.last_script_trigger') }}*\n"
+                  "content": "Кожен запуск робить **один крок**: або додає навантаження (**Enable**), коли є надлишок PV, або знімає його (**Disable**), коли батарея чи мережа перевантажені.\n\n**Коли крок:** звичайний такт — кожні 30 с. Нове перевантаження або надлишок, що тримається 5 с, запускає крок одразу. Поки стан триває, наступні кроки йдуть кожні 15 с, але не раніше ніж через 15 с після попередньої зміни (Deye оновлюється кожні 5 с, тож наступний крок уже бачить ефект попереднього).\n\n**Перевантаження** (`Any device high power`), якщо будь-що з цього більше за *High load threshold* (зараз **{{ (states('input_number.deye_load_off_power_threshold')|float(0)*1000)|int }} W**):\n- імпорт 5kW з мережі\n- розряд батареї 5kW або 6kW\n- у режимі **Force selling**: також коли 5kW заряджається повільніше за половину *surplus threshold*\n\nПід час нічного нагріву бойлера (режим **Night**) імпорт з мережі перевантаженням не вважається, рахується лише розряд батарей.\n\n**Надлишок PV**, якщо будь-що з цього:\n- 5kW заряджається сильніше за *Deye 5kW surplus power threshold* (зараз **{{ states('input_number.deye_5kw_surplus_power_threshold') }} kW**) або 6kW віддає стільки ж у 5kW\n- PV1 5kW нижче 95 % від PV1 6kW (5kW обрізає панелі, бо енергію нікуди дівати)\n- для бойлера ще: мережі немає, а 6kW швидко заряджається\n\n**Зараз:** {{ 'перевантаження' if is_state('binary_sensor.any_device_high_power','on') else 'надлишок' if is_state('binary_sensor.battery_charge_and_export_power_limit','on') or is_state('binary_sensor.pv1_5kw_lower_than_6kw','on') else 'рівновага' }} · каскад {{ 'увімкнений' if is_state('automation.power_load_cascade','on') else '**вимкнений**' }}\nОстанній запис у логу: *{{ states('input_text.last_script_trigger') }}*\n"
                 }
               ]
             },
@@ -4063,7 +4120,7 @@
                 },
                 {
                   "type": "markdown",
-                  "content": "Enable іде зверху вниз, Disable — у зворотному порядку. Береться перший крок, умови якого виконуються. Де стоїть експорт 5.5 kW — до чи після бойлера — вибирає *Cascade model* на Home (зараз **{{ 'експорт перед бойлером' if 'Ex5.5->Bo' in states('input_select.cascade_model') else 'бойлер перед експортом' }}**).\n\n| # | Enable (надлишок) | Disable (перевантаження) |\n|---|---|---|\n{% if 'Ex5.5->Bo' in states('input_select.cascade_model') %}| 1 | Заряд 6kW 0.75 kW | Бойлер 2.0 → 1.2 |\n| 2 | Заряд 6kW 1.5 kW | Бойлер 1.2 → 0.8 |\n| 3 | Заряд 6kW 2.25 kW | Бойлер 0.8 OFF |\n| 4 | Експорт 5kW 5.5 kW ¹ | Експорт 5kW → значення стану |\n| 5 | Бойлер 0.8 kW | Заряд 6kW → 1.5 |\n| 6 | Бойлер 1.2 kW (замість 0.8) | Заряд 6kW → 0.75 |\n| 7 | Бойлер 2.0 kW (1.2 + 0.8) | Заряд 6kW → 0 |\n{% else %}| 1 | Заряд 6kW 0.75 kW | Експорт 5kW → значення стану |\n| 2 | Заряд 6kW 1.5 kW | Бойлер 2.0 → 1.2 |\n| 3 | Заряд 6kW 2.25 kW | Бойлер 1.2 → 0.8 |\n| 4 | Бойлер 0.8 kW | Бойлер 0.8 OFF |\n| 5 | Бойлер 1.2 kW (замість 0.8) | Заряд 6kW → 1.5 |\n| 6 | Бойлер 2.0 kW (1.2 + 0.8) | Заряд 6kW → 0.75 |\n| 7 | Експорт 5kW 5.5 kW ¹ | Заряд 6kW → 0 |\n{% endif %}| 8 | Кондиціонер Bedroom ² | Big Bedroom OFF (6kW ≤ 70 %) |\n| 9 | Кондиціонер Big Bedroom ² | Bedroom OFF (6kW ≤ 50 %) |\n\n🟩 заряд 6kW · 🟧 бойлер · 🟦 експорт 5kW · 🟪 кондиціонери\n\n- Найперше при перевантаженні вимикається опалення (основний контур і обидва ТЕНи). Назад його вмикають тільки вручну.\n- Бойлер і заряд 6kW — «драбини»: за один крок лише на одну сходинку. Перша сходинка бойлера (0.8 kW) вмикається одразу при надлишку, наступні — коли надлишок тримається 30 с (обрізання PV1: 30 с, далі 15 с), щоб побачити, що зробив інвертор.\n- Кроки заряду 6kW працюють лише поки 6kW < 95 %. Заряд понад 1.5 kW (наприклад, 3 kW після зникнення мережі) при перевантаженні одразу падає до 1.5.\n- Поки 6kW у No Battery (нічний Standby, ще не прокинувся), кроки заряду 6kW пропускаються (вони тоді нічого не дають), а бойлер не вмикається через те, що 5kW заряджається на межі: цей лишок 5kW і так віддає в мережу. Бойлер тоді вмикається лише коли 5kW справді обрізає PV або немає мережі.\n- У моделі «експорт перед бойлером» бойлер не вмикається, поки експорт ще можна підняти до 5.5 kW; коли підняти не можна (Idle; Save і Save + Night Charge, поки 5kW не 100 %), бойлер іде одразу після заряду 6kW, як і раніше.\n- ¹ Лише в станах продажу (коли межа експорту стану > 1000 W). В Idle не спрацьовує, у Save + Night Charge — поки 5kW не заряджена до 100 %.\n- ² Лише коли 6kW заряджена на 100 % і для кондиціонера на вкладці Climate вибрано режим (не *off*). Вимикаються останніми й тільки при низькому заряді 6kW: комфорт важливіший за продаж.\n- Вручну ввімкнений бойлер чи кондиціонер каскад теж може вимкнути при перевантаженні.\n",
+                  "content": "Enable іде зверху вниз, Disable — у зворотному порядку. Береться перший крок, умови якого виконуються. Де стоїть експорт 5.5 kW — до чи після бойлера — вибирає *Cascade model* на Home (зараз **{{ 'експорт перед бойлером' if 'Ex5.5->Bo' in states('input_select.cascade_model') else 'бойлер перед експортом' }}**).\n\n| # | Enable (надлишок) | Disable (перевантаження) |\n|---|---|---|\n{% if 'Ex5.5->Bo' in states('input_select.cascade_model') %}| 1 | Заряд 6kW 0.75 kW | Бойлер 2.0 → 1.2 |\n| 2 | Заряд 6kW 1.5 kW | Бойлер 1.2 → 0.8 |\n| 3 | Заряд 6kW 2.25 kW | Бойлер 0.8 OFF |\n| 4 | Експорт 5kW 5.5 kW ¹ / у Save +300 W ³ | Експорт 5kW → значення стану |\n| 5 | Бойлер 0.8 kW | Заряд 6kW → 1.5 |\n| 6 | Бойлер 1.2 kW (замість 0.8) | Заряд 6kW → 0.75 |\n| 7 | Бойлер 2.0 kW (1.2 + 0.8) | Заряд 6kW → 0 |\n{% else %}| 1 | Заряд 6kW 0.75 kW | Експорт 5kW → значення стану |\n| 2 | Заряд 6kW 1.5 kW | Бойлер 2.0 → 1.2 |\n| 3 | Заряд 6kW 2.25 kW | Бойлер 1.2 → 0.8 |\n| 4 | Бойлер 0.8 kW | Бойлер 0.8 OFF |\n| 5 | Бойлер 1.2 kW (замість 0.8) | Заряд 6kW → 1.5 |\n| 6 | Бойлер 2.0 kW (1.2 + 0.8) | Заряд 6kW → 0.75 |\n| 7 | Експорт 5kW 5.5 kW ¹ / у Save +300 W ³ | Заряд 6kW → 0 |\n{% endif %}| 8 | Кондиціонер Bedroom ² | Big Bedroom OFF (6kW ≤ 70 %) |\n| 9 | Кондиціонер Big Bedroom ² | Bedroom OFF (6kW ≤ 50 %) |\n\n🟩 заряд 6kW · 🟧 бойлер · 🟦 експорт 5kW · 🟪 кондиціонери\n\n- Найперше при перевантаженні вимикається опалення (основний контур і обидва ТЕНи). Назад його вмикають тільки вручну.\n- Бойлер і заряд 6kW — «драбини»: за один крок лише на одну сходинку. Перша сходинка бойлера (0.8 kW) вмикається одразу при надлишку, наступні — коли надлишок тримається 30 с (обрізання PV1: 30 с, далі 15 с), щоб побачити, що зробив інвертор.\n- Кроки заряду 6kW працюють лише поки 6kW < 95 %. Заряд понад 1.5 kW (наприклад, 3 kW після зникнення мережі) при перевантаженні одразу падає до 1.5.\n- Поки 6kW у No Battery (нічний Standby, ще не прокинувся), кроки заряду 6kW пропускаються (вони тоді нічого не дають), а бойлер не вмикається через те, що 5kW заряджається на межі: цей лишок 5kW і так віддає в мережу. Бойлер тоді вмикається лише коли 5kW справді обрізає PV або немає мережі.\n- У моделі «експорт перед бойлером» бойлер не вмикається, поки експорт ще можна підняти до 5.5 kW; коли підняти не можна (Idle; Save і нічні режими, поки 5kW не справді повна і не обмежує заряд ³), бойлер іде одразу після заряду 6kW, як і раніше.\n- ¹ Лише в станах продажу (коли межа експорту стану > 1000 W). В Idle не спрацьовує, у Save-режимах — поки 5kW не справді повна (тоді працює ³).\n- ³ У Save-режимах, поки 5kW ще не справді повна (експорт стану 100 W), у Morning Export і Max Solar: коли батарея сама обмежує заряд (напруга з поправкою на струм ≥ 55.3 V або PV1 обрізаний), експорт плавно росте на 300 W за крок до межі стану. Так батарея заряджається далі, а лишок продається. Якщо напруга падає нижче 54.8 V або батарея розряджається, то ще до будь-якого Enable експорт знижується на 500 W за крок назад до 100 W. На 100 % SOC не дивимось, бо BMS показує 100 % зарано. Не працює, поки в Save + Day 6kW charge першим заряджається 6kW.\n- ² Лише коли 6kW заряджена на 100 % і для кондиціонера на вкладці Climate вибрано режим (не *off*). Вимикаються останніми й тільки при низькому заряді 6kW: комфорт важливіший за продаж.\n- Вручну ввімкнений бойлер чи кондиціонер каскад теж може вимкнути при перевантаженні.\n",
                   "card_mod": {
                     "style": {
                       "ha-markdown $": "table { border-collapse: collapse; }\n{% if 'Ex5.5->Bo' in states('input_select.cascade_model') %}\ntbody tr:nth-child(n+1):nth-child(-n+3) td:nth-child(2) { background: rgba(76, 175, 80, 0.2); }\ntbody tr:nth-child(n+4):nth-child(-n+4) td:nth-child(2) { background: rgba(33, 150, 243, 0.2); }\ntbody tr:nth-child(n+5):nth-child(-n+7) td:nth-child(2) { background: rgba(255, 152, 0, 0.2); }\ntbody tr:nth-child(n+8):nth-child(-n+9) td:nth-child(2) { background: rgba(156, 39, 176, 0.2); }\ntbody tr:nth-child(n+1):nth-child(-n+3) td:nth-child(3) { background: rgba(255, 152, 0, 0.2); }\ntbody tr:nth-child(n+4):nth-child(-n+4) td:nth-child(3) { background: rgba(33, 150, 243, 0.2); }\ntbody tr:nth-child(n+5):nth-child(-n+7) td:nth-child(3) { background: rgba(76, 175, 80, 0.2); }\ntbody tr:nth-child(n+8):nth-child(-n+9) td:nth-child(3) { background: rgba(156, 39, 176, 0.2); }\n{% else %}\ntbody tr:nth-child(n+1):nth-child(-n+3) td:nth-child(2) { background: rgba(76, 175, 80, 0.2); }\ntbody tr:nth-child(n+4):nth-child(-n+6) td:nth-child(2) { background: rgba(255, 152, 0, 0.2); }\ntbody tr:nth-child(n+7):nth-child(-n+7) td:nth-child(2) { background: rgba(33, 150, 243, 0.2); }\ntbody tr:nth-child(n+8):nth-child(-n+9) td:nth-child(2) { background: rgba(156, 39, 176, 0.2); }\ntbody tr:nth-child(n+1):nth-child(-n+1) td:nth-child(3) { background: rgba(33, 150, 243, 0.2); }\ntbody tr:nth-child(n+2):nth-child(-n+4) td:nth-child(3) { background: rgba(255, 152, 0, 0.2); }\ntbody tr:nth-child(n+5):nth-child(-n+7) td:nth-child(3) { background: rgba(76, 175, 80, 0.2); }\ntbody tr:nth-child(n+8):nth-child(-n+9) td:nth-child(3) { background: rgba(156, 39, 176, 0.2); }\n{% endif %}"
@@ -4084,7 +4141,7 @@
                 },
                 {
                   "type": "markdown",
-                  "content": "**Стан** визначає, *коли* і скільки продаємо. Його ставить розклад:\n\n| Стан | З | До |\n|---|---|---|\n| Morning Export | {{ states('input_datetime.deye_morning_export_start_time')[:5] }} | {{ states('input_datetime.deye_max_solar_start_time')[:5] }} |\n| Max Solar | {{ states('input_datetime.deye_max_solar_start_time')[:5] }} | {{ states('input_datetime.deye_evening_export_start_time')[:5] }} |\n| Evening Export | {{ states('input_datetime.deye_evening_export_start_time')[:5] }} | {{ states('input_datetime.deye_night_idle_start_time')[:5] }} |\n| Idle | {{ states('input_datetime.deye_night_idle_start_time')[:5] }} | {{ states('input_datetime.deye_morning_export_start_time')[:5] }} |\n\nЩо виставляється в кожному стані:\n\n| Стан | 5kW min SOC | 5kW розряд | Експорт 5kW | 6kW min SOC / розряд |\n|---|---|---|---|---|\n| Morning Export | слайдер | smart limit | 5050 W | 40 % ⁴ / 0.9 kW |\n| Max Solar | слайдер | 0.35 kW | 5080 W | 40 % ⁴ / 1 kW |\n| Evening Export | слайдер | smart limit | 5000 W | ³ ⁴ |\n| Idle | 35 (Save: слайдер) | 1 kW | 100 W | 35 % ⁴ / 1.3 kW |\n\n- **min SOC** — до якого рівня батарея може *розряджатися*. Він не змушує батарею заряджатися: у режимі Export First Deye спершу продає PV і тільки залишок віддає в батарею.\n- **Експорт** — максимум, який 5kW віддає в мережу. 100 W означає «не продавати», і тоді PV іде в батарею.\n- **Слайдер** — *Deye 5kW export SOC* (зараз {{ states('input_number.deye_5kw_export_soc')|int(0) }} %). 100 = батарею не продаємо, але надлишок PV продається. У Save і Save + Night Charge це нижня межа розряду 5kW у всіх станах, і в Idle теж.\n- **smart limit** — потужність розряду з `Deye 5kW Smart Discharge Limit`, не більше 2.4 kW.\n- ³ 6kW продає батарею лише ввечері і лише коли ввімкнено *Deye 6kW battery selling*: тоді peak shaving вимикається, а 6kW розряджається до *Deye 6kW export SOC* (зараз {{ states('input_number.deye_6kw_export_soc')|int(0) }} %). Коли дійде до нього, продаж вимикається автоматично. Перемикач сам вмикається за хвилину до Evening Export, якщо зараз літній сезон ({{ state_attr('binary_sensor.summer_season', 'start') }} до {{ state_attr('binary_sensor.summer_season', 'stop') }} (*Summer season* на Home)) і завтра очікується > 70 % сонця. Без продажу peak shaving лишається ввімкненим і 6kW тільки живить дім (той самий min SOC, 1.1 kW).\n- ⁴ Узимку (*Summer season* вимкнений) 6kW min SOC — *Deye 6kW export SOC* (зараз {{ states('input_number.deye_6kw_export_soc')|int(0) }} %) у всіх станах, крім Force і продажу батареї 6kW. Уночі (після заходу сонця, не раніше 16:00) інвертори по черзі йдуть у Standby (*battery operation mode* = No Battery) і не витрачають ~40–60 W кожен на себе: спершу 5kW — тоді 6kW без мережі живить дім від своєї батареї, без мигання; коли 6kW дійде до цього SOC (або велике навантаження, нічний заряд, нічний нагрів бойлера, буст, продаж батареї 5kW, мережа зникла), 5kW повертається, а за кілька хвилин у Standby іде 6kW, і дім живиться від 5kW (тільки коли в рядку *Deye 6kW standby* ввімкнено At night; без нього 6kW усю ніч працює сам). Перехід 6kW на ~30 с знеструмлює будинок, разом із Raspberry з HA; якщо Bizon спав, після ввімкнення його знову приспить. Уранці 6kW у No Battery сам вмикається від сонця (без мигання): PV живить дім, а лишок іде в 5kW — не працює тільки батарея 6kW. У Capacity (знову ~30 с без світла) він повертається лише тоді, коли PV 6kW (або 5kW) тримається ≥ *Deye 6kW wake PV* ({{ states('input_number.deye_6kw_wake_pv') }} kW) 10 хв і прогноз на решту дня сонячніший за *Deye 6kW wake sunny* ({{ states('input_number.deye_6kw_wake_sunny')|int(0) }} %, зараз {{ states('sensor.deye_6kw_sunny_today') }} %), тож у похмурий день перемикань немає зовсім. Без мережі він сам не прокидається (дім живиться від 5kW), але якщо при цьому PV ≥ wake PV 10 хв — прокидається без огляду на прогноз, щоб сонце йшло в його батарею. У ніч на 1-ше число (23:10–06:30) 6kW прокидається і заряджається з мережі до 100 %, а батарея 5kW на цей час не розряджається. Коли панелі 6kW засипані снігом, вмикай Snow у рядку *Deye 6kW standby*: 6kW тоді в Standby і вдень, від сонця не прокидається; як панелі очистяться — вимкни Snow. Кнопки 5kW / 6kW (жовта — Normal, синя — Standby) перемикають інвертор вручну з підтвердженням; ручний Standby автоматика не скасовує до 05:00 (крім мінімального SOC 6kW, навантаження 6kW понад 4 kW, зникнення мережі чи 6kW, що не працює). Усі перемикання видно в logbook як *Deye night standby*.\n- Налаштування повторно застосовуються щогодини, тож ручна зміна цих значень протримається не більше години. Щоб змінити поведінку, міняй слайдери, час або Selling mode.\n\n**Зараз:** {{ states('input_select.deye_system_state') }} · експорт {{ states('input_number.export_deye_5kw_power')|int(0) }} W · 5kW min SOC {{ states('input_number.deye_5kw_min_soc')|int(0) }} % · 6kW min SOC {{ states('input_number.deye_6kw_min_soc')|int(0) }} %\n",
+                  "content": "**Стан** визначає, *коли* і скільки продаємо. Його ставить розклад:\n\n| Стан | З | До |\n|---|---|---|\n| Morning Export | {{ states('input_datetime.deye_morning_export_start_time')[:5] }} | {{ states('input_datetime.deye_max_solar_start_time')[:5] }} |\n| Max Solar | {{ states('input_datetime.deye_max_solar_start_time')[:5] }} | {{ states('input_datetime.deye_evening_export_start_time')[:5] }} |\n| Evening Export | {{ states('input_datetime.deye_evening_export_start_time')[:5] }} | {{ states('input_datetime.deye_night_idle_start_time')[:5] }} |\n| Idle | {{ states('input_datetime.deye_night_idle_start_time')[:5] }} | {{ states('input_datetime.deye_morning_export_start_time')[:5] }} |\n\nЩо виставляється в кожному стані:\n\n| Стан | 5kW min SOC | 5kW розряд | Експорт 5kW | 6kW min SOC / розряд |\n|---|---|---|---|---|\n| Morning Export | слайдер | smart limit | 5050 W | 40 % ⁴ / 0.9 kW |\n| Max Solar | слайдер | 0.35 kW | 5080 W | 40 % ⁴ / 1 kW |\n| Evening Export | слайдер | smart limit | 5000 W | ³ ⁴ |\n| Idle | 35 (Save: слайдер) | 1 kW | 100 W | 35 % ⁴ / 1.3 kW |\n\n- **min SOC** — до якого рівня батарея може *розряджатися*. Він не змушує батарею заряджатися: у режимі Export First Deye спершу продає PV і тільки залишок віддає в батарею.\n- **Експорт** — максимум, який 5kW віддає в мережу. 100 W означає «не продавати», і тоді PV іде в батарею.\n- **Слайдер** — *Deye 5kW export SOC* (зараз {{ states('input_number.deye_5kw_export_soc')|int(0) }} %). 100 = батарею не продаємо, але надлишок PV продається. У Save і нічні режими це нижня межа розряду 5kW у всіх станах, і в Idle теж.\n- **smart limit** — потужність розряду з `Deye 5kW Smart Discharge Limit`, не більше 2.4 kW.\n- ³ 6kW продає батарею лише ввечері і лише коли ввімкнено *Deye 6kW battery selling*: тоді peak shaving вимикається, а 6kW розряджається до *Deye 6kW export SOC* (зараз {{ states('input_number.deye_6kw_export_soc')|int(0) }} %). Коли дійде до нього, продаж вимикається автоматично. Перемикач сам вмикається за хвилину до Evening Export, якщо зараз літній сезон ({{ state_attr('binary_sensor.summer_season', 'start') }} до {{ state_attr('binary_sensor.summer_season', 'stop') }} (*Summer season* на Home)) і завтра очікується > 70 % сонця. Без продажу peak shaving лишається ввімкненим і 6kW тільки живить дім (той самий min SOC, 1.1 kW).\n- ⁴ Узимку (*Summer season* вимкнений) 6kW min SOC — *Deye 6kW export SOC* (зараз {{ states('input_number.deye_6kw_export_soc')|int(0) }} %) у всіх станах, крім Force selling і продажу батареї 6kW. Уночі (після заходу сонця, не раніше 16:00) інвертори по черзі йдуть у Standby (*battery operation mode* = No Battery) і не витрачають ~40–60 W кожен на себе: спершу 5kW — тоді 6kW без мережі живить дім від своєї батареї, без мигання; коли 6kW дійде до цього SOC (або велике навантаження, нічний заряд, нічний нагрів бойлера, буст, продаж батареї 5kW, мережа зникла), 5kW повертається, а за кілька хвилин у Standby іде 6kW, і дім живиться від 5kW (тільки коли в рядку *Deye 6kW standby* ввімкнено At night; без нього 6kW усю ніч працює сам). Перехід 6kW на ~30 с знеструмлює будинок, разом із Raspberry з HA; якщо Bizon спав, після ввімкнення його знову приспить. Уранці 6kW у No Battery сам вмикається від сонця (без мигання): PV живить дім, а лишок іде в 5kW — не працює тільки батарея 6kW. У Capacity (знову ~30 с без світла) він повертається лише тоді, коли PV 6kW (або 5kW) тримається ≥ *Deye 6kW wake PV* ({{ states('input_number.deye_6kw_wake_pv') }} kW) 10 хв і прогноз на решту дня сонячніший за *Deye 6kW wake sunny* ({{ states('input_number.deye_6kw_wake_sunny')|int(0) }} %, зараз {{ states('sensor.deye_6kw_sunny_today') }} %), тож у похмурий день перемикань немає зовсім. Без мережі він сам не прокидається (дім живиться від 5kW), але якщо при цьому PV ≥ wake PV 10 хв — прокидається без огляду на прогноз, щоб сонце йшло в його батарею. У ніч на 1-ше число (23:10–06:30) 6kW прокидається і заряджається з мережі до 100 %, а батарея 5kW на цей час не розряджається. Коли панелі 6kW засипані снігом, вмикай Snow у рядку *Deye 6kW standby*: 6kW тоді в Standby і вдень, від сонця не прокидається; як панелі очистяться — вимкни Snow. Кнопки 5kW / 6kW (жовта — Normal, синя — Standby) перемикають інвертор вручну з підтвердженням; ручний Standby автоматика не скасовує до 05:00 (крім нічного нагріву бойлера, мінімального SOC 6kW, навантаження 6kW понад 4 kW, зникнення мережі чи 6kW, що не працює). Усі перемикання видно в logbook як *Deye night standby*.\n- Налаштування повторно застосовуються щогодини, тож ручна зміна цих значень протримається не більше години. Щоб змінити поведінку, міняй слайдери, час або Selling mode.\n\n**Зараз:** {{ states('input_select.deye_system_state') }} · експорт {{ states('input_number.export_deye_5kw_power')|int(0) }} W · 5kW min SOC {{ states('input_number.deye_5kw_min_soc')|int(0) }} % · 6kW min SOC {{ states('input_number.deye_6kw_min_soc')|int(0) }} %\n",
                   "card_mod": {
                     "style": {
                       "ha-markdown $": "table { border-collapse: collapse; }\ntbody tr:nth-child(1) td { background: rgba(255, 193, 7, 0.2); }\ntbody tr:nth-child(2) td { background: rgba(255, 87, 34, 0.2); }\ntbody tr:nth-child(3) td { background: rgba(233, 30, 99, 0.2); }\ntbody tr:nth-child(4) td { background: rgba(63, 81, 181, 0.2); }"
@@ -4105,7 +4162,7 @@
                 },
                 {
                   "type": "markdown",
-                  "content": "**Selling mode** визначає, *як* продаємо. Його перемикаєш вручну.\n\n**Normal** — усе за розкладом зі стану.\n\n**Force** — працює тільки в Morning Export і Max Solar. 5kW: SOC 40, розряд 0.35 kW, експорт 5080 W; 6kW: SOC 55, 1 kW. Каскад додатково скидає навантаження, коли 5kW заряджається повільніше за половину *surplus threshold*. Поза вікном {{ states('input_datetime.deye_morning_export_start_time')[:5] }}–{{ states('input_datetime.deye_evening_export_start_time')[:5] }} сам повертається в Normal.\n\n**Save** — спершу заряджає 5kW з PV до **100 %**: експорт 100 W, увесь PV 5kW іде в батарею, а нижче слайдера *Deye 5kW export SOC* її не розряджаємо (і в Idle теж). У Morning Export і Max Solar, щойно 5kW досягне 100 %, продається лише лишок PV (SOC 100, експорт стану), як у Save + Night Charge; назад на заряд, коли 5kW < 95 %. Увечері експорт 100 W. Можна вибрати за будь-якого SOC. Улітку (з {{ state_attr('binary_sensor.summer_season', 'start') }} до {{ state_attr('binary_sensor.summer_season', 'stop') }} (*Summer season* на Home)) на початку Morning Export сам повертається в Normal, узимку лишається. Узимку Save і Save + Night Charge щогодини ставлять заряд 6kW 1.5 kW, і каскад не опускає його нижче.\n\n**Save + Night Charge** (для зими) — удень спершу заряджає 5kW з PV: експорт 100 W, 5kW не розряджається нижче слайдера *Deye 5kW export SOC*. У Morning Export і Max Solar, щойно 5kW досягне **100 %**, експорт повертається до значення стану, а SOC стає 100: продається лише лишок PV, сама батарея ні (назад на заряд, коли 5kW < 95 %). Peak shaving на 5kW для цього не працює після оновлення прошивки. Увечері й у Idle експорт 100 W, батарея живить дім. Уночі з 23:10 до 06:30 5kW заряджається з мережі до 100 % (~2.4 kW). Каскад при цьому працює далі, і імпорт з мережі для нього — перевантаження: він може зняти бойлер чи заряд 6kW. Автоматично не скидається.\n\n**Зараз:** {{ states('input_select.selling_mode') }}{{ ' · 5kW заряджається з PV до 100 %, далі продаж лишку' if is_state('input_select.selling_mode','Save') else '' }}\n"
+                  "content": "**Selling mode** визначає, *як* продаємо. Його перемикаєш вручну.\n\n**Normal selling** — усе за розкладом зі стану.\n\n**Force selling** — працює тільки в Morning Export і Max Solar. 5kW: SOC 40, розряд 0.35 kW, експорт 5080 W; 6kW: SOC 55, 1 kW. Каскад додатково скидає навантаження, коли 5kW заряджається повільніше за половину *surplus threshold*. Поза вікном {{ states('input_datetime.deye_morning_export_start_time')[:5] }}–{{ states('input_datetime.deye_evening_export_start_time')[:5] }} сам повертається в Normal selling.\n\n**Save** — спершу заряджає 5kW з PV, поки вона не стане **справді повною**: експорт 100 W, увесь PV 5kW іде в батарею, а нижче слайдера *Deye 5kW export SOC* її не розряджаємо (і в Idle теж). У Morning Export і Max Solar, щойно 5kW справді повна (напруга ≥ 55.5 V при заряді ≤ 15 A протягом 2 хв, *Deye 5kW battery full*), продається лише лишок PV (SOC 100, експорт стану), як у Save + Night normal/full charge; назад на заряд, коли 5kW < 95 %. Самим 100 % SOC не віримо: BMS показує 100 % задовго до повного заряду. Увечері експорт 100 W. Можна вибрати за будь-якого SOC. Улітку (з {{ state_attr('binary_sensor.summer_season', 'start') }} до {{ state_attr('binary_sensor.summer_season', 'stop') }} (*Summer season* на Home)) на початку Morning Export сам повертається в Normal, узимку лишається. Узимку Save і нічні режими щогодини ставлять заряд 6kW 1.5 kW, і каскад не опускає його нижче.\n\n**Save + Night normal charge** (основний робочий режим) — удень як Save: експорт 100 W, 5kW не розряджається нижче слайдера *Deye 5kW export SOC*; у Morning Export і Max Solar, щойно 5kW **справді повна** (*Deye 5kW battery full*, а не 100 % SOC), продається лише лишок PV (назад на заряд, коли 5kW < 95 %). Увечері й у Idle експорт 100 W, батарея живить дім. Уночі з 23:05 до 06:55 **обидві** Deye заряджаються з мережі: 5kW до **85 %**, 6kW до **100 %** (grid charging, заряд 6kW щонайменше 1.5 kW). 6kW у цьому режимі вночі не присипається (і будиться о 23:05, якщо спав). Імпорт з мережі в цьому вікні не вважається перевантаженням каскаду. Автоматично не скидається.\n\n**Save + Night full charge** — те саме, але вночі обидві Deye заряджаються до **100 %**. Сервісний повний заряд акумуляторів, ~2 рази на місяць на одну ніч. О 06:30 сам повертається в Save + Night normal charge.\n\n**Save + Night 5kW charge** — як Night normal charge, але вночі з мережі до **85 %** заряджається **лише 5kW**, 6kW спить (можна разом з *Deye 6kW night standby*).\n\n**Night standby і нічна зарядка обох** взаємно виключні: поки вибрано Night normal / full charge, *Deye 6kW night standby* не вмикається (сам вимкнеться назад, прийде сповіщення); якщо standby увімкнено, вибір Night normal / full charge сам стає Save + Night 5kW charge.\n\n**Сонячне завтра** — узимку о 22:00, якщо прогноз на завтра (08:00–18:00) понад 50 % сонця, будь-який нічний режим перемикається в **Normal selling** (нічної зарядки не буде, прийде сповіщення). Назад сам не повертається.\n\n**Ліміт імпорту вночі** — з 23:10 до 06:30 у будь-якому режимі сумарний імпорт з мережі не більше *Night grid import limit* (зараз {{ states('input_number.night_grid_import_limit') }} kW). Дім і бойлер мають пріоритет: кожні 30 с (і одразу при перевищенні) струми grid charge зменшуються — спершу 5kW, потім 6kW (максимум 5kW 60 A, 6kW 40 A). Якщо батареї вже на 0, а імпорт усе ще вище ліміту, це перевантаження каскаду: знімаються опалення і бойлер. Без мережі (напруга 5kW < 150 V) жодна Deye з мережі не заряджається, щоб 6kW не тягнув батарею 5kW.\n\n**Save + Day 6kW charge** — як Save для 5kW (експорт 100 W, не нижче слайдера *Deye 5kW export SOC*, коли справді повна — продаж лишку), але вдень (Morning Export і Max Solar) спершу заряджається **6kW**: SOC 6kW 100, Battery First, grid charging 6kW через SMART-порт 5kW, заряд 6kW до **3.5 kW**. Тобто PV обох інверторів іде в 6kW, поки разом < 3.5 kW; лише надлишок заряджає 5kW. Регулятор раз на хвилину міняє струм grid charging 6kW так, щоб 5kW не тягнув з мережі й не розряджав свою батарею. На 100 % 6kW вимикається (знову нижче 97 %); не працює, коли 6kW у No Battery, немає мережі або йде щомісячна повна зарядка. Каскад заряд 6kW не чіпає (3.5 kW). Увечері й у Idle — як Save. Улітку на початку Morning Export сам повертається в Normal selling.\n\n**Зараз:** {{ states('input_select.selling_mode') }}{{ ' · 5kW заряджається з PV, поки не стане справді повною, далі продаж лишку' if is_state('input_select.selling_mode','Save') else '' }}{{ (' · 6kW заряджається першим (grid charge ' ~ states('number.deye_6kw_battery_grid_charging_current') ~ ' A)' if is_state('binary_sensor.deye_6kw_priority_charge','on') else ' · 6kW-пріоритет зараз не активний') if is_state('input_select.selling_mode','Save + Day 6kW charge') else '' }}\n"
                 }
               ]
             },
@@ -4121,7 +4178,7 @@
                 },
                 {
                   "type": "markdown",
-                  "content": "**Режим бойлера** (поле *Mode* у рядку Boiler на Home, тап — з підтвердженням):\n- **Sun** — бойлер гріється тільки від надлишку сонця, через каскад.\n- **Night** — удень так само від сонця, а вночі ще й від мережі: з 23:10 ТЕН 0.8 kW, з 05:00, якщо бойлер ще не нагрівся, додається 1.2 kW (разом 2 kW), о 06:30 вимикається. Поки він гріє, мінімальний SOC обох батарей дорівнює поточному SOC — батареї не розряджаються. Зникла мережа — ТЕНи одразу вимикаються, а батареї знову живлять дім; повернулась — нагрів продовжується за хвилину. Сповіщення «Бойлер нагрівся» вночі не надходить.\n\n**Зараз:** {{ states('input_select.boiler_mode') }}{{ ' · гріє вночі від мережі' if is_state('binary_sensor.boiler_night_heating','on') else '' }}\n\n**Вентилятори інверторів** вмикаються, коли температура тримається ≥ *Deye fan on temperature* ({{ states('input_number.deye_fan_on_temperature')|int(0) }} °C) хвилину, і вимикаються, коли 5 хв ≤ *Deye fan off temperature* ({{ states('input_number.deye_fan_off_temperature')|int(0) }} °C). Покази понад 100 °C — збій датчика, ігноруються.\n\n**Зараз:** 5kW {{ states('sensor.deye_5kw_temperature') }} °C · 6kW {{ states('sensor.deye_6kw_temperature') }} °C\n"
+                  "content": "**Режим бойлера** (поле *Mode* у рядку Boiler на Home, тап — з підтвердженням):\n- **Sun** — бойлер гріється тільки від надлишку сонця, через каскад.\n- **Night** — удень так само від сонця, а вночі ще й від мережі: з 23:10 ТЕН 0.8 kW, з 05:00, якщо бойлер ще не нагрівся, додається 1.2 kW (разом 2 kW), о 06:30 вимикається. Поки він гріє, мінімальний SOC обох батарей дорівнює поточному SOC — батареї не розряджаються. Зникла мережа — ТЕНи одразу вимикаються, а батареї знову живлять дім; повернулась — нагрів продовжується за хвилину. Сповіщення «Бойлер нагрівся» вночі не надходить. Якщо 5kW у нічному Standby, то спершу він прокидається (навіть з ручного Standby), і лише коли 6kW знову бачить мережу (> 180 V на його вході), вмикається ТЕН. Так бойлер гріється від мережі, а не від батареї 6kW. Коли термостат бойлера розімкнувся (5 хв без споживання), ТЕНи вимикаються до ранку, о 05:00 не додаються, і 5kW може знову піти в Standby.\n\n**Зараз:** {{ states('input_select.boiler_mode') }}{{ ' · гріє вночі від мережі' if is_state('binary_sensor.boiler_night_heating','on') else '' }}\n\n**Вентилятори інверторів** вмикаються, коли температура тримається ≥ *Deye fan on temperature* ({{ states('input_number.deye_fan_on_temperature')|int(0) }} °C) хвилину, і вимикаються, коли 5 хв ≤ *Deye fan off temperature* ({{ states('input_number.deye_fan_off_temperature')|int(0) }} °C). Покази понад 100 °C — збій датчика, ігноруються.\n\n**Зараз:** 5kW {{ states('sensor.deye_5kw_temperature') }} °C · 6kW {{ states('sensor.deye_6kw_temperature') }} °C\n"
                 }
               ]
             }
@@ -4170,45 +4227,6 @@
               ]
             }
           ]
-        },
-        {
-          "title": "YouTube",
-          "path": "youtube",
-          "icon": "",
-          "type": "sections",
-          "max_columns": 2,
-          "sections": [
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "YouTube на iPhone",
-                  "icon": "mdi:youtube"
-                },
-                {
-                  "type": "custom:youtube-sideload-card",
-                  "phones": [
-                    "yurii",
-                    "ekaterina",
-                    "mila"
-                  ],
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                }
-              ]
-            }
-          ],
-          "visible": [
-            {
-              "user": "c752ac86fa49439cb55697fc03086f22"
-            },
-            {
-              "user": "8c053a011ebf477a9076052054f01b22"
-            }
-          ],
-          "cards": []
         }
       ]
     }

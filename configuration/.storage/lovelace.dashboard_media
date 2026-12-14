@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_media",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "YouTube",
+          "path": "youtube",
+          "icon": "",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "YouTube на iPhone",
+                  "icon": "mdi:youtube"
+                },
+                {
+                  "type": "custom:youtube-sideload-card",
+                  "phones": [
+                    "yurii",
+                    "ekaterina",
+                    "mila"
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "heading",
+                  "heading": "YouTube і Lampa на Android",
+                  "icon": "mdi:android"
+                },
+                {
+                  "type": "custom:android-update-card",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Телефони в мережі",
+                  "icon": "mdi:cellphone-wireless"
+                },
+                {
+                  "type": "custom:phone-presence-card",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "phones": [
+                    {
+                      "entity": "device_tracker.realme_6",
+                      "name": "Катерина І."
+                    },
+                    {
+                      "entity": "device_tracker.huaweip30",
+                      "name": "Наталія А."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "visible": [
+            {
+              "user": "c752ac86fa49439cb55697fc03086f22"
+            },
+            {
+              "user": "8c053a011ebf477a9076052054f01b22"
+            }
+          ],
+          "cards": []
+        },
+        {
+          "title": "Films",
+          "path": "films",
+          "icon": "",
+          "type": "sections",
+          "sections": [
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "markdown",
+                  "title": "▶️ Зараз дивляться",
+                  "content": "{% set n = state_attr('sensor.watch_now','items') or [] %}{% if not n %}Зараз ніхто нічого не дивиться.{% else %}\n| Хто | Що | Прогрес | Де |\n|---|---|---|---|\n{% for i in n %}| **{{ i.user }}** | {{ '⏸' if i.paused else '▶️' }} {{ i.title }} {{ i.ep }} | {% if i.pct is not none %}`{{ '▰' * (i.pct // 10) }}{{ '▱' * (10 - i.pct // 10) }}` {{ '≈' if i.approx else '' }}{{ i.pct }}%{% else %}—{% endif %} | {{ i.src }} {{ i.device }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "title": "Останнє по акаунтах",
+                  "content": "{% set p = state_attr('sensor.watch_history','per_user') or [] %}{% if not p %}Поки немає даних.{% else %}\n| Коли | Хто | Що | % | Де |\n|---|---|---|---|---|\n{% for i in p %}| {{ i.t }} | {{ i.user }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "markdown",
+                  "title": "Юрій",
+                  "content": "{% set h = (state_attr('sensor.watch_history','items') or []) | selectattr('user','eq','Юрій') | list %}{% if not h %}Нічого не дивився(-лась).{% else %}\n| Коли | Що | % | Де |\n|---|---|---|---|\n{% for i in h[:10] %}| {{ i.t }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "title": "Катерина Пачевська",
+                  "content": "{% set h = (state_attr('sensor.watch_history','items') or []) | selectattr('user','eq','Катерина Пачевська') | list %}{% if not h %}Нічого не дивився(-лась).{% else %}\n| Коли | Що | % | Де |\n|---|---|---|---|\n{% for i in h[:10] %}| {{ i.t }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "title": "Катя",
+                  "content": "{% set h = (state_attr('sensor.watch_history','items') or []) | selectattr('user','eq','Катя') | list %}{% if not h %}Нічого не дивився(-лась).{% else %}\n| Коли | Що | % | Де |\n|---|---|---|---|\n{% for i in h[:10] %}| {{ i.t }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "title": "Наталія",
+                  "content": "{% set h = (state_attr('sensor.watch_history','items') or []) | selectattr('user','eq','Наталія') | list %}{% if not h %}Нічого не дивився(-лась).{% else %}\n| Коли | Що | % | Де |\n|---|---|---|---|\n{% for i in h[:10] %}| {{ i.t }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "title": "Олександр",
+                  "content": "{% set h = (state_attr('sensor.watch_history','items') or []) | selectattr('user','eq','Олександр') | list %}{% if not h %}Нічого не дивився(-лась).{% else %}\n| Коли | Що | % | Де |\n|---|---|---|---|\n{% for i in h[:10] %}| {{ i.t }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "title": "Данило",
+                  "content": "{% set h = (state_attr('sensor.watch_history','items') or []) | selectattr('user','eq','Данило') | list %}{% if not h %}Нічого не дивився(-лась).{% else %}\n| Коли | Що | % | Де |\n|---|---|---|---|\n{% for i in h[:10] %}| {{ i.t }} | {{ i.title }} {{ i.ep }} | {{ (('≈' if i.approx else '') ~ i.pct ~ '%') if i.pct is not none else '—' }} | {{ i.src }} |\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                }
+              ]
+            }
+          ],
+          "max_columns": 3,
+          "cards": [],
+          "visible": [
+            {
+              "user": "c752ac86fa49439cb55697fc03086f22"
+            },
+            {
+              "user": "8c053a011ebf477a9076052054f01b22"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

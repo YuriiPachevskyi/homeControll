@@ -88,6 +88,21 @@
         "id": "bf80e8bf1b334d98a226186bcdace6ca",
         "url": "/local/day-offset-card.js?v=20261105f",
         "type": "module"
+      },
+      {
+        "id": "ae7320f2b1b04613943d6914d8e620e1",
+        "url": "/local/ac-temp-more-info.js?v=20261119b",
+        "type": "module"
+      },
+      {
+        "id": "9bf2e674385542b7b3548dfcf6cbb94b",
+        "url": "/local/phone-presence-card.js?v=20261122",
+        "type": "module"
+      },
+      {
+        "id": "cdcd29220f9241aea9d14f1080f65a2a",
+        "url": "/local/android-update-card.js?v=20261213111010",
+        "type": "module"
       }
     ]
   }
