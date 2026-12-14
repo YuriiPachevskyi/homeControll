@@ -288,9 +288,13 @@ def submit(point: str, raw: list[str]) -> None:
         if form["closed"]:
             raise MeterError(f"цього місяця показники вже внесено ({datetime.fromisoformat(form['date']):%d.%m.%Y}) - "
                              "нові сайт прийме з 1-го числа наступного місяця")
+        # The site offers only a few dates (seen 2026-12-03: just the 1st of
+        # the month), so take today if allowed, else the newest one offered.
         day = date.today().isoformat()
         if day not in form["dates"]:
-            raise MeterError(f"сайт не приймає показники за {day}")
+            if not form["dates"]:
+                raise MeterError("сайт зараз не пропонує жодної дати для показників")
+            day = max(form["dates"])
         response = cab.submit_readings(form, values, day).text
         new = cab.readings_form()
         if new["closed"]:  # the usual outcome: the form closes for the month

@@ -5,6 +5,9 @@
 apartment_177.housing:
 - {rate: 508.0, valid_from: 2025-01, valid_to: null}
 apartment_177.trash:
-- {rate: 66.92, valid_from: 2025-01, valid_to: null}
+- {rate: 66.92, valid_from: 2025-01, valid_to: 2026-09}
+- {rate: 164.52, valid_from: 2026-10, valid_to: null}
 apartment_197.trash:
-- {rate: 66.89, valid_from: 2025-01, valid_to: null}
+- {rate: 66.89, valid_from: 2025-01, valid_to: 2026-09}
+- {rate: 164.55, valid_from: 2026-10, valid_to: 2026-10}
+- {rate: 99.44, valid_from: 2026-11, valid_to: null}
