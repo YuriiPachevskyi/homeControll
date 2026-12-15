@@ -46,15 +46,18 @@ template:
           }}
 
       # Surplus: 5kW battery charging or 6kW exporting (into the 5kW SMART
-      # port) faster than Deye 5kW surplus power threshold
+      # port) faster than Deye 5kW surplus power threshold. Never inside the
+      # night charge window: there the 5kW charges from the grid, which is not
+      # PV surplus (14->15.12 the cascade ran the boiler up to 2 kW at night).
       - name: "Battery charge and export power limit"
         unique_id: battery_charge_and_export_power_limit
         default_entity_id: binary_sensor.battery_charge_and_export_power_limit
         state: >-
           {% set limit = states('input_number.deye_5kw_surplus_power_threshold') | float(0) * 1000 %}
-          {{ states('sensor.deye_5kw_battery_power') | float(0) < -limit
-             or
-             states('sensor.deye_6kw_grid_power') | float(0) < -limit }}
+          {{ not is_state('binary_sensor.night_charge_window', 'on')
+             and (states('sensor.deye_5kw_battery_power') | float(0) < -limit
+                  or
+                  states('sensor.deye_6kw_grid_power') | float(0) < -limit) }}
 
       # 5kW PV1 curtailed: 5% below the 6kW PV1 (same panels) above 1.5 kW
       - name: "PV1 5kW Lower Than 6kW"
