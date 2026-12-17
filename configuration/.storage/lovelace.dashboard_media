@@ -41,6 +41,12 @@
                   "grid_options": {
                     "columns": "full"
                   }
+                },
+                {
+                  "type": "custom:android-devices-card",
+                  "grid_options": {
+                    "columns": "full"
+                  }
                 }
               ]
             },

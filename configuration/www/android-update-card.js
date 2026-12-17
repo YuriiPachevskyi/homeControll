@@ -178,6 +178,80 @@
   }
 
   customElements.define("android-update-card", AndroidUpdateCard);
+
+  // custom:android-devices-card: which family device runs which version (sensor.android_devices, pushed within a
+  // minute by rpi5 ~/.local/bin/android-devices.py, source android-devices.py next to this file). Green = the newest
+  // published build, yellow = older; "≈" = judged by the last download, the app itself has not reported yet.
+  class AndroidDevicesCard extends HTMLElement {
+    setConfig(config) {
+      this._config = config;
+      this._key = undefined;
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      const key = JSON.stringify(hass.states["sensor.android_devices"]) + Math.floor(Date.now() / 60000);
+      if (key === this._key) return;
+      this._key = key;
+      this._render();
+    }
+
+    getCardSize() {
+      return (this._hass?.states["sensor.android_devices"]?.attributes.devices || []).length + 2;
+    }
+
+    _cell(a) {
+      if (!a) return `<td class="none">—</td>`;
+      const opened = `востаннє відкрито ${ago(a.seen)}`;
+      if (!a.version) return `<td class="none" title="${esc(opened)}">невідомо</td>`;
+      const tip = [a.ok ? "Найновіша збірка" : "Є новіша збірка", a.approx ? "за останнім скачуванням або датою встановлення" : "версію повідомила апка", opened].join(" · ");
+      return `<td class="${a.ok ? "ok" : "old"}" title="${esc(tip)}">${a.approx ? "≈ " : ""}${esc(a.version)}${
+        a.patches ? `<div class="small">патчі ${esc(a.patches)}</div>` : ""}</td>`;
+    }
+
+    _render() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      const at = this._hass.states["sensor.android_devices"]?.attributes || {};
+      const rows = (at.devices || []).map((d) => `
+          <tr>
+            <td class="name"><div class="dev"><ha-icon icon="${esc(d.icon)}"></ha-icon><div>${esc(d.who || "Невідомо чий")}<div class="small">${esc(d.device)}</div></div></div></td>
+            ${["youtube", "music", "lampa"].map((k) => this._cell(d.apps[k])).join("")}
+            <td>${ago(d.seen)}</td>
+          </tr>`).join("");
+      this.shadowRoot.innerHTML = `
+        <style>
+          .wrap { overflow-x: auto; padding: 8px 8px 0 8px; }
+          table { border-collapse: collapse; width: 100%; }
+          th, td { text-align: left; padding: 6px 12px 6px 0; white-space: nowrap; }
+          th { font-weight: 500; color: var(--secondary-text-color); font-size: 13px;
+               border-bottom: 1px solid var(--divider-color); }
+          tr + tr td { border-top: 1px solid var(--divider-color); }
+          th:first-child, td.name { padding-left: 8px; }
+          .dev { font-weight: 500; display: flex; align-items: center; gap: 12px; }
+          td.name ha-icon { color: var(--secondary-text-color); }
+          .small { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); }
+          td.ok { color: var(--success-color); }
+          td.old { color: var(--warning-color); }
+          td.none { color: var(--disabled-text-color); }
+          .note { padding: 8px 16px 12px; font-size: 12px; color: var(--secondary-text-color); line-height: 18px; }
+        </style>
+        <ha-card>
+          <div class="wrap">
+            <table>
+              <thead><tr><th>Пристрій</th><th>YouTube</th><th>YT Music</th><th>Lampa</th><th>Востаннє</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="none">Немає даних (rpi5 ще не надіслав)</td></tr>`}</tbody>
+            </table>
+          </div>
+          <div class="note">
+            Зелене: найновіша збірка, жовте: є новіша (апка запропонує її, коли її відкриють)<br>
+            ≈ версія за останнім скачуванням, а не зі слів самої апки
+          </div>
+        </ha-card>`;
+    }
+  }
+
+  customElements.define("android-devices-card", AndroidDevicesCard);
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "android-update-card", name: "Android update card" });
+  window.customCards.push({ type: "android-devices-card", name: "Android devices card" });
 })();
