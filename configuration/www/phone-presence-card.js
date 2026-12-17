@@ -10,6 +10,10 @@
 //   phones:
 //     - entity: device_tracker.realme_6
 //       name: Катерина І.
+//       tv: binary_sensor.tv_openwrtk   # optional: TV on = at home too
+//
+// With "tv" the person is at home when the phone is on the LAN or the TV is
+// on; otherwise the later of the two "last seen" times sets the color.
 class PhonePresenceCard extends HTMLElement {
   setConfig(config) {
     if (!Array.isArray(config.phones) || !config.phones.length) {
@@ -59,26 +63,41 @@ class PhonePresenceCard extends HTMLElement {
   }
 
   _row(phone) {
-    const st = this._hass && this._hass.states[phone.entity];
+    const read = (entity, on, off) => {
+      const st = entity && this._hass.states[entity];
+      if (!st || (st.state !== on && st.state !== off)) return null;
+      return { on: st.state === on, since: st.attributes.since ? new Date(st.attributes.since) : null };
+    };
+    const tel = read(phone.entity, "home", "not_home");
+    const tv = read(phone.tv, "on", "off");
     let color = "var(--disabled-text-color, #9e9e9e)";
     let status = "немає даних";
     let detail = "";
-    if (st && (st.state === "home" || st.state === "not_home")) {
-      const online = st.state === "home";
-      const since = st.attributes.since ? new Date(st.attributes.since) : null;
-      const minutes = online ? 0 : since ? (Date.now() - since) / 60000 : Infinity;
+    const known = [tel, tv].filter(Boolean);
+    if (known.length) {
+      const online = known.some((s) => s.on);
+      const last = Math.max(...known.map((s) => (s.since ? s.since.getTime() : -Infinity)));
+      const minutes = online ? 0 : (Date.now() - last) / 60000;
       color = minutes < 30 ? "var(--success-color, #43a047)"
         : minutes < 60 ? "var(--warning-color, #ffa600)"
         : "var(--error-color, #db4437)";
-      status = online ? "в мережі" : "не в мережі";
-      if (online && since) detail = `з ${this._time(since)}`;
-      else if (!online && since) detail = `востаннє ${this._time(since)} · ${this._ago(minutes)}`;
+      status = online ? (phone.tv ? "вдома" : "в мережі") : "не в мережі";
+      const ago = (s) => `${this._time(s.since)} · ${this._ago((Date.now() - s.since) / 60000)}`;
+      const parts = [];
+      if (tel && tel.since) {
+        const text = tel.on ? `з ${this._time(tel.since)}` : `востаннє ${ago(tel)}`;
+        parts.push(phone.tv ? `телефон: ${text}` : text);
+      }
+      if (tv && tv.since) {
+        parts.push(tv.on ? `телевізор: увімкнений з ${this._time(tv.since)}` : `телевізор: вимкнений, востаннє ${ago(tv)}`);
+      }
+      detail = parts.join("\n");
     }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     return `
       <div class="row" data-entity="${esc(phone.entity)}">
         <div class="icon" style="color:${color};background:color-mix(in srgb, ${color} 18%, transparent)">
-          <ha-icon icon="mdi:cellphone"></ha-icon>
+          <ha-icon icon="${tv && tv.on && !(tel && tel.on) ? "mdi:television" : "mdi:cellphone"}"></ha-icon>
         </div>
         <div class="text">
           <div class="name">${esc(phone.name || phone.entity)}</div>
@@ -111,7 +130,7 @@ class PhonePresenceCard extends HTMLElement {
                 align-items: center; justify-content: center; flex: none; }
         .text { flex: 1; min-width: 0; }
         .name { font-weight: 500; }
-        .detail { font-size: 12px; color: var(--secondary-text-color); }
+        .detail { white-space: pre-line; font-size: 12px; color: var(--secondary-text-color); }
         .status { font-weight: 500; white-space: nowrap; }
       </style>
       <div class="wrap">

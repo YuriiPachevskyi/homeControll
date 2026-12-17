@@ -66,7 +66,8 @@
                   "phones": [
                     {
                       "entity": "device_tracker.realme_6",
-                      "name": "Катерина І."
+                      "name": "Катерина І.",
+                      "tv": "binary_sensor.tv_openwrtk"
                     },
                     {
                       "entity": "device_tracker.huaweip30",

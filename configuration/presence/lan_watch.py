@@ -28,10 +28,19 @@ port). "Known" devices are the router's static DHCP hosts (the named ones).
    visit don't repeat it. Static hosts are cached in state.json, so this
    (and 2.) still works while the device's own router is unreachable.
 
+4. TVs. A TV in TVS keeps its Wi-Fi link in standby, so being on the network
+   says nothing. Its built-in Chromecast is asked (through the router) whether
+   the screen is on; the answer becomes binary_sensor.<id> via MQTT discovery,
+   attribute "since" = when it was turned on, or when it was last seen on.
+   No answer counts as off after TV_OFF_AFTER. Used by the phone presence card.
+
 State between runs: presence/state.json. stdlib + mosquitto_pub only.
 """
 import json
 import re
+import socket
+import ssl
+import struct
 import subprocess
 import urllib.request
 from datetime import datetime, timedelta
@@ -46,6 +55,9 @@ PHONES = [
     ("openwrtk", "Iryna-V2025"),
 ]
 ROUTERS = ["openwrtn", "openwrtk"]
+# (router, TV address in that LAN, entity id, name)
+TVS = [("openwrtk", "192.168.0.101", "tv_openwrtk", "TV openwrtk")]
+TV_OFF_AFTER = timedelta(minutes=3)
 # Vendors never reported as new, per router (substring of the IEEE OUI name).
 NEW_DEVICE_IGNORE_VENDORS = {"openwrtn": [], "openwrtk": ["TCL"]}
 AWAY_AFTER = timedelta(minutes=10)
@@ -176,6 +188,88 @@ def track_phones(state, now, snapshots):
         publish(f"{base}/attributes", json.dumps({"since": s["since"], "mac": mac, "router": router}))
 
 
+def cast_message(namespace, payload):
+    """One Cast v2 frame: a length-prefixed CastMessage protobuf."""
+    body = b"\x08\x00"  # protocol_version = CASTV2_1_0
+    for num, text in ((2, "sender-0"), (3, "receiver-0"), (4, namespace), (6, json.dumps(payload))):
+        if num == 6:
+            body += b"\x28\x00"  # payload_type = STRING
+        data = text.encode()
+        assert len(data) < 128  # single-byte protobuf length
+        body += bytes([num << 3 | 2, len(data)]) + data
+    return struct.pack(">I", len(body)) + body
+
+
+def recv_exact(sock, size):
+    data = b""
+    while len(data) < size:
+        chunk = sock.recv(size - len(data))
+        if not chunk:
+            raise ConnectionError("cast connection closed")
+        data += chunk
+    return data
+
+
+def tv_is_on(router, ip):
+    """Ask the TV's Chromecast (port 8009, tunnelled through the router)."""
+    ours, theirs = socket.socketpair()
+    with ours, theirs:
+        ours.settimeout(8)
+        proc = subprocess.Popen(
+            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-W", f"{ip}:8009", router],
+            stdin=theirs, stdout=theirs, stderr=subprocess.DEVNULL,
+        )
+        try:
+            theirs.close()
+            # The TV has a self-signed certificate.
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            with ctx.wrap_socket(ours) as sock:
+                sock.sendall(cast_message("urn:x-cast:com.google.cast.tp.connection", {"type": "CONNECT"}))
+                sock.sendall(cast_message("urn:x-cast:com.google.cast.receiver", {"type": "GET_STATUS", "requestId": 1}))
+                for _ in range(5):
+                    frame = recv_exact(sock, struct.unpack(">I", recv_exact(sock, 4))[0])
+                    if b"RECEIVER_STATUS" in frame:
+                        status = json.loads(frame[frame.index(b"{"):])["status"]
+                        return status.get("isStandBy") is False
+        except (OSError, ValueError, KeyError):
+            pass  # switched off or asleep
+        finally:
+            proc.kill()
+            proc.wait()
+    return False
+
+
+def track_tvs(state, now, snapshots):
+    tvs = state.setdefault("tvs", {})
+    for router, ip, tv_id, name in TVS:
+        if router not in snapshots:
+            continue
+        s = tvs.setdefault(tv_id, {"status": "OFF", "since": None, "last_on": None})
+        if tv_is_on(router, ip):
+            s["last_on"] = now.isoformat()
+            if s["status"] != "ON":
+                s["status"], s["since"] = "ON", now.isoformat()
+                print(f"{now:%F %T} {name}: on")
+        elif s["status"] == "ON" and now - datetime.fromisoformat(s["last_on"]) >= TV_OFF_AFTER:
+            s["status"], s["since"] = "OFF", s["last_on"]
+            print(f"{now:%F %T} {name}: off (last on {s['last_on']})")
+
+        base = f"homecontroll/presence/{tv_id}"
+        publish(f"homeassistant/binary_sensor/{tv_id}/config", json.dumps({
+            "name": None,
+            "unique_id": f"presence_{tv_id}",
+            "object_id": tv_id,
+            "state_topic": f"{base}/state",
+            "json_attributes_topic": f"{base}/attributes",
+            "icon": "mdi:television",
+            "device": {"identifiers": [tv_id], "name": name},
+        }))
+        publish(f"{base}/state", s["status"])
+        publish(f"{base}/attributes", json.dumps({"since": s["since"], "router": router}))
+
+
 def watch_new_devices(state, now, router, known, leases, links):
     seeded = state.setdefault("seeded_routers", [])
     first_run = router not in seeded
@@ -253,6 +347,7 @@ def main():
             watch_roaming(state, now, router, static_hosts, links)
             if router in NEW_DEVICE_IGNORE_VENDORS:
                 watch_new_devices(state, now, router, all_known, leases, links)
+        track_tvs(state, now, snapshots)
     finally:
         STATE_FILE.write_text(json.dumps(state, indent=2) + "\n")
 
